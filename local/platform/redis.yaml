@@ -1,0 +1,134 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: local-redis-auth-eso
+  namespace: maintai-local
+  labels:
+    app.kubernetes.io/part-of: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-45'
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: local-redis-auth
+    creationPolicy: Merge
+  data:
+  - secretKey: password
+    remoteRef:
+      key: maintai/local/redis
+      property: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: maintai-local
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  selector:
+    app.kubernetes.io/name: redis
+  ports:
+  - name: tcp
+    port: 6379
+    targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: maintai-local
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-30'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+        app.kubernetes.io/name: redis
+        app.kubernetes.io/part-of: maintai-local
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: redis
+        image: valkey/valkey:8.0.2-alpine
+        imagePullPolicy: IfNotPresent
+        command:
+        - sh
+        - -c
+        - exec valkey-server --appendonly no --save '' --maxmemory 96mb --maxmemory-policy volatile-lru --requirepass "$REDIS_PASSWORD"
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: local-redis-auth
+              key: password
+        ports:
+        - containerPort: 6379
+          name: redis
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        startupProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - valkey-cli --no-auth-warning -a "$REDIS_PASSWORD" ping | grep -q PONG
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 12
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - valkey-cli --no-auth-warning -a "$REDIS_PASSWORD" ping | grep -q PONG
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - valkey-cli --no-auth-warning -a "$REDIS_PASSWORD" ping | grep -q PONG
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+      volumes:
+      - name: data
+        emptyDir: {}

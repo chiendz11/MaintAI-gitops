@@ -95,6 +95,8 @@ patches:
             name: business-api-config
         - secretRef:
             name: business-database
+        - secretRef:
+            name: business-redis
 - target:
     kind: Deployment
     name: business-consumer
@@ -106,6 +108,8 @@ patches:
             name: business-consumer-config
         - secretRef:
             name: business-database
+        - secretRef:
+            name: business-redis
         - secretRef:
             name: msk-scram-business
 - target:
@@ -119,6 +123,8 @@ patches:
             name: business-worker-config
         - secretRef:
             name: business-database
+        - secretRef:
+            name: business-redis
 - target:
     kind: Deployment
     name: redpanda-connect
@@ -412,3 +418,23 @@ replacements:
       name: business-consumer-scaledobject
     fieldPaths:
     - spec.triggers.0.metadata.bootstrapServers
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.BUSINESS_REDIS_URL
+  targets:
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_REDIS_URL
+  - select:
+      kind: ConfigMap
+      name: business-consumer-config
+    fieldPaths:
+    - data.BUSINESS_REDIS_URL
+  - select:
+      kind: ConfigMap
+      name: business-worker-config
+    fieldPaths:
+    - data.BUSINESS_REDIS_URL

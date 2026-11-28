@@ -55,7 +55,9 @@ configMapGenerator:
       - BUSINESS_RAG_OAUTH_SECRET_FILE=/credentials/rag-oauth/client_secret
       - BUSINESS_RAG_OAUTH_TOKEN_URL=http://keycloak:8080/realms/maintai/protocol/openid-connect/token
       - BUSINESS_RAG_URL=http://rag-service:8002
+      - BUSINESS_REDIS_URL=redis://redis:6379/0
       - BUSINESS_ROLES_CLAIM=roles
+      - BUSINESS_SSE_COALESCE_SECONDS=0.25
       - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
   - name: business-consumer-config
     literals:
@@ -69,6 +71,7 @@ configMapGenerator:
       - BUSINESS_PROCESSING_OAUTH_SECRET_FILE=/credentials/processing/client_secret
       - BUSINESS_PROCESSING_OAUTH_TOKEN_URL=http://keycloak:8080/realms/maintai/protocol/openid-connect/token
       - BUSINESS_PROCESSING_READ_URL=http://processing-read-api:8004
+      - BUSINESS_REDIS_URL=redis://redis:6379/0
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - KAFKA_COMMIT_BATCH_SIZE=16
       - KAFKA_COMMIT_MAX_WAIT_MS=50
@@ -93,6 +96,7 @@ configMapGenerator:
       - BUSINESS_RAG_OAUTH_SECRET_FILE=/credentials/rag-oauth/client_secret
       - BUSINESS_RAG_OAUTH_TOKEN_URL=http://keycloak:8080/realms/maintai/protocol/openid-connect/token
       - BUSINESS_RAG_URL=http://rag-service:8002
+      - BUSINESS_REDIS_URL=redis://redis:6379/0
       - BUSINESS_WORKER_HOST=0.0.0.0
       - BUSINESS_WORKER_PORT=8084
       - BUSINESS_WORKER_PROFILE=local-test
@@ -248,8 +252,9 @@ configMapGenerator:
       - SIM_LOOP_DATASET=true
       - SIM_MACHINES_CLAIM=machine_ids
       - SIM_MACHINE_COUNT=50
-      - SIM_MQTT_HOST=mosquitto
+      - SIM_MQTT_HOST=emqx.maintai-local.svc.cluster.local
       - SIM_MQTT_PORT=1883
+      - SIM_MQTT_TOPIC_PREFIX=maintai/v1/site/local/machines
       - SIM_OAUTH_CLIENT_ID=maintai-sensor
       - SIM_OAUTH_SCOPE=sensor:write
       - SIM_OAUTH_SECRET_FILE=/credentials/sensor/client_secret
@@ -432,6 +437,11 @@ patches:
         value:
           secretRef:
             name: local-drift-s3-env
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: local-business-redis-env
   - target:
       kind: Deployment
       name: business-consumer
@@ -449,6 +459,11 @@ patches:
           name: oidc-processing
           mountPath: /credentials/processing
           readOnly: true
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: local-business-redis-env
   - target:
       kind: Deployment
       name: business-worker
@@ -497,6 +512,11 @@ patches:
         value:
           secretRef:
             name: local-drift-s3-env
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: local-business-redis-env
   - target:
       kind: Deployment
       name: rag-service
