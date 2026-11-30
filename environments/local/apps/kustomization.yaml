@@ -332,7 +332,7 @@ configMapGenerator:
 images:
   - name: registry.invalid/maintai-local/dev-tools
     newName: maintai-local/dev-tools
-    newTag: image-e652aeaa23867cabcdb6e6018fbbc1e6d8cae965340c44ee9a7c81208d84c6cb
+    newTag: image-9a8508e2892278dbb023eb23e903b9b47d5f18ad6f00b7830066198e7e3bf610
   - name: registry.invalid/maintai-local/business-api
     newName: ghcr.io/chiendz11/maintai-business-api
     newTag: sha-8e810e40817765d811df7f39d5423c72deefdeaf
