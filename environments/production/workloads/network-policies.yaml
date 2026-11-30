@@ -97,8 +97,6 @@ spec:
           - redpanda-connect
     ports:
     - protocol: TCP
-      port: 1883
-    - protocol: TCP
       port: 8883
   - ports:
     - protocol: TCP

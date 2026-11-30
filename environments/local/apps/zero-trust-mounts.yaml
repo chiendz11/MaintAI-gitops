@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sensor
+spec:
+  template:
+    spec:
+      containers:
+      - name: sensor
+        volumeMounts:
+        - name: mqtt-client
+          mountPath: /certs/mqtt
+          readOnly: true
+      volumes:
+      - name: mqtt-client
+        secret:
+          secretName: local-sensor-mqtt-client-tls
+          defaultMode: 288
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processing-worker
+spec:
+  template:
+    spec:
+      containers:
+      - name: processing-worker
+        volumeMounts:
+        - name: oidc-ml
+          mountPath: /credentials/ml
+          readOnly: true
+        - name: keycloak-m2m-ca
+          mountPath: /keycloak-m2m-ca
+          readOnly: true
+      volumes:
+      - name: oidc-ml
+        secret:
+          secretName: local-oidc-processing-ml
+          defaultMode: 288
+      - name: keycloak-m2m-ca
+        secret:
+          secretName: local-keycloak-m2m-tls
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt

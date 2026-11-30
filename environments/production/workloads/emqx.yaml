@@ -60,6 +60,22 @@ spec:
           value: hash_topic
         - name: EMQX_LISTENERS__TCP__DEFAULT__ENABLE
           value: 'false'
+        - name: EMQX_LISTENERS__WS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__WSS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__VERIFY
+          value: verify_peer
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__FAIL_IF_NO_PEER_CERT
+          value: "true"
+        - name: EMQX_MQTT__PEER_CERT_AS_USERNAME
+          value: cn
+        - name: EMQX_AUTHORIZATION__NO_MATCH
+          value: deny
+        - name: EMQX_AUTHORIZATION__DENY_ACTION
+          value: disconnect
+        - name: EMQX_AUTHORIZATION__SOURCES
+          value: '[{type = file, enable = true, path = "/opt/emqx/maintai-acl/acl.conf"}]'
         - name: EMQX_LISTENERS__SSL__DEFAULT__BIND
           value: 0.0.0.0:8883
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE
@@ -78,6 +94,9 @@ spec:
             drop:
             - ALL
         volumeMounts:
+        - name: mqtt-acl
+          mountPath: /opt/emqx/maintai-acl
+          readOnly: true
         - name: mqtt-tls
           mountPath: /certs/mqtt
           readOnly: true
@@ -99,6 +118,9 @@ spec:
             cpu: '1'
             memory: 1Gi
       volumes:
+      - name: mqtt-acl
+        configMap:
+          name: emqx-mqtt-acl
       - name: mqtt-tls
         secret:
           secretName: mqtt-tls
@@ -107,3 +129,17 @@ spec:
         emptyDir: {}
       - name: log
         emptyDir: {}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emqx-mqtt-acl
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+data:
+  acl.conf: |
+    %% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
+    {allow, {username, "maintai-edge-gateway"}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
+    {allow, {username, "maintai-ingestion-connect"}, subscribe, [{eq, "maintai/v1/site/+/machines/+/telemetry"}]}.
+    {deny, all}.

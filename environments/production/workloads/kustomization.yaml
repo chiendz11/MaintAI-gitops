@@ -75,9 +75,7 @@ images:
   newTag: REPLACE_WITH_RELEASE_TAG
 patches:
 # Keep production workloads disabled until ECR digests, ConfigMaps, Secrets, and DB migrations are reviewed.
-# Production MQTT TLS (port 8883 + username/password or mTLS) requires INGESTION_MQTT_ENABLED=true,
-# INGESTION_MQTT_PORT=8883, INGESTION_MQTT_TLS_ENABLED=true, INGESTION_MQTT_CA_CERTS=/certs/mqtt/ca.crt
-# (plus INGESTION_MQTT_USERNAME / PASSWORD_FILE or CERTFILE/KEYFILE) and matching SIM_MQTT_* vars on sensor.
+# EMQX authenticates MQTT clients with role-specific certificates on 8883.
 - target:
     kind: Deployment
   patch: |-
@@ -145,6 +143,8 @@ patches:
       value:
         - configMapRef:
             name: ml-service-config
+        - configMapRef:
+            name: ml-oidc-config
         - secretRef:
             name: ml-api-auth
 - target:
@@ -180,6 +180,8 @@ patches:
       value:
         - configMapRef:
             name: processing-worker-config
+        - configMapRef:
+            name: processing-ml-oauth-config
         - secretRef:
             name: processing-database
 - target:
@@ -206,6 +208,59 @@ patches:
             name: REPLACE_WITH_STORAGE_AWS_SECRET
 - path: patches.yaml
 replacements:
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_M2M_PROCESSING_ML_CLIENT_ID
+  targets:
+  - select:
+      kind: ConfigMap
+      name: ml-oidc-config
+    fieldPaths: [data.ML_OIDC_CLIENT_ID]
+  - select:
+      kind: ConfigMap
+      name: processing-ml-oauth-config
+    fieldPaths: [data.PROCESSING_ML_OAUTH_CLIENT_ID]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.ML_OAUTH_SCOPE
+  targets:
+  - select:
+      kind: ConfigMap
+      name: ml-oidc-config
+    fieldPaths: [data.ML_OIDC_REQUIRED_SCOPE]
+  - select:
+      kind: ConfigMap
+      name: processing-ml-oauth-config
+    fieldPaths: [data.PROCESSING_ML_OAUTH_SCOPE]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_ISSUER
+  targets:
+  - select:
+      kind: ConfigMap
+      name: ml-oidc-config
+    fieldPaths: [data.ML_OIDC_ISSUER]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_JWKS_URL
+  targets:
+  - select:
+      kind: ConfigMap
+      name: ml-oidc-config
+    fieldPaths: [data.ML_OIDC_JWKS_URL]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_TOKEN_URL
+  targets:
+  - select:
+      kind: ConfigMap
+      name: processing-ml-oauth-config
+    fieldPaths: [data.PROCESSING_ML_OAUTH_TOKEN_URL]
 - source:
     kind: ConfigMap
     name: maintai-production-params

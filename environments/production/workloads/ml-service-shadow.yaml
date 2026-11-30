@@ -74,6 +74,8 @@ spec:
         envFrom:
         - configMapRef:
             name: ml-service-shadow-config
+        - configMapRef:
+            name: ml-oidc-config
         - secretRef:
             name: ml-api-auth
         resources:

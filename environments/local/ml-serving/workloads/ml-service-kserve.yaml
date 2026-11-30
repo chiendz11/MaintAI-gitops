@@ -35,7 +35,7 @@ spec:
         type: RuntimeDefault
     initContainers:
     - name: fetch-and-verify-models
-      image: ghcr.io/chiendz11/maintai-automation:sha-94248e49bd84b112162244f62b25fd466cbf82f4
+      image: ghcr.io/chiendz11/maintai-automation:sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
       imagePullPolicy: IfNotPresent
       command:
       - python
@@ -73,7 +73,7 @@ spec:
           memory: 256Mi
     containers:
     - name: kserve-container
-      image: ghcr.io/chiendz11/maintai-ml-service:sha-89aae6d410c2ee57a8f39073571ca124bb2f5238
+      image: ghcr.io/chiendz11/maintai-ml-service:sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
       imagePullPolicy: IfNotPresent
       ports:
       - containerPort: 8001
@@ -98,6 +98,9 @@ spec:
           drop:
           - ALL
       volumeMounts:
+      - name: keycloak-m2m-ca
+        mountPath: /keycloak-m2m-ca
+        readOnly: true
       - name: tmp
         mountPath: /tmp
       - name: models
@@ -125,6 +128,13 @@ spec:
         timeoutSeconds: 2
         failureThreshold: 3
     volumes:
+    - name: keycloak-m2m-ca
+      secret:
+        secretName: local-keycloak-m2m-tls
+        defaultMode: 288
+        items:
+        - key: ca.crt
+          path: ca.crt
     - name: tmp
       emptyDir: {}
     - name: models

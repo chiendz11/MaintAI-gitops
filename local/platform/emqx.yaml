@@ -13,16 +13,10 @@ spec:
   selector:
     app.kubernetes.io/name: emqx
   ports:
-  - name: mqtt
-    port: 1883
-    targetPort: 1883
   - name: mqtts
     port: 8883
     targetPort: 8883
     nodePort: 30883
-  - name: dashboard
-    port: 18083
-    targetPort: 18083
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -63,8 +57,24 @@ spec:
           value: emqx@127.0.0.1
         - name: EMQX_BROKER__SHARED_SUBSCRIPTION_STRATEGY
           value: hash_topic
-        - name: EMQX_LISTENERS__TCP__DEFAULT__BIND
-          value: 0.0.0.0:1883
+        - name: EMQX_LISTENERS__TCP__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__WS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__WSS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__VERIFY
+          value: verify_peer
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__FAIL_IF_NO_PEER_CERT
+          value: "true"
+        - name: EMQX_MQTT__PEER_CERT_AS_USERNAME
+          value: cn
+        - name: EMQX_AUTHORIZATION__NO_MATCH
+          value: deny
+        - name: EMQX_AUTHORIZATION__DENY_ACTION
+          value: disconnect
+        - name: EMQX_AUTHORIZATION__SOURCES
+          value: '[{type = file, enable = true, path = "/opt/emqx/maintai-acl/acl.conf"}]'
         - name: EMQX_LISTENERS__SSL__DEFAULT__BIND
           value: 0.0.0.0:8883
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE
@@ -74,10 +84,8 @@ spec:
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CACERTFILE
           value: /certs/mqtt/ca.crt
         - name: EMQX_DASHBOARD__LISTENERS__HTTP__BIND
-          value: 0.0.0.0:18083
+          value: 127.0.0.1:18083
         ports:
-        - name: mqtt
-          containerPort: 1883
         - name: mqtts
           containerPort: 8883
         - name: dashboard
@@ -89,6 +97,9 @@ spec:
             drop:
             - ALL
         volumeMounts:
+        - name: mqtt-acl
+          mountPath: /opt/emqx/maintai-acl
+          readOnly: true
         - name: mqtt-tls
           mountPath: /certs/mqtt
           readOnly: true
@@ -98,13 +109,13 @@ spec:
           mountPath: /opt/emqx/log
         readinessProbe:
           tcpSocket:
-            port: 1883
+            port: 8883
           periodSeconds: 10
           timeoutSeconds: 2
           failureThreshold: 6
         livenessProbe:
           tcpSocket:
-            port: 1883
+            port: 8883
           periodSeconds: 15
           timeoutSeconds: 2
           failureThreshold: 3
@@ -116,10 +127,12 @@ spec:
             cpu: 500m
             memory: 512Mi
       volumes:
+      - name: mqtt-acl
+        configMap:
+          name: emqx-mqtt-acl
       - name: mqtt-tls
         secret:
           secretName: local-mqtt-tls
-          optional: true
           defaultMode: 288
       - name: log
         emptyDir: {}
@@ -132,3 +145,17 @@ spec:
       resources:
         requests:
           storage: 1Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emqx-mqtt-acl
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+data:
+  acl.conf: |
+    %% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
+    {allow, {username, "maintai-edge-gateway"}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
+    {allow, {username, "maintai-ingestion-connect"}, subscribe, [{eq, "maintai/v1/site/+/machines/+/telemetry"}]}.
+    {deny, all}.

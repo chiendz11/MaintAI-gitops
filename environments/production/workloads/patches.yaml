@@ -139,6 +139,12 @@ spec:
   template:
     spec:
       initContainers: null
+      containers:
+      - name: processing-worker
+        volumeMounts:
+        - name: oidc-ml
+          mountPath: /credentials/ml
+          readOnly: true
       volumes:
       - name: tokens
         secret:
@@ -150,7 +156,7 @@ spec:
           defaultMode: 288
       - name: oidc-ml
         secret:
-          secretName: REPLACE_WITH_OIDC_ML_SECRET
+          secretName: cognito-processing-ml
           defaultMode: 288
       - name: fixtures
         hostPath: null
@@ -193,6 +199,25 @@ spec:
       initContainers: null
       containers:
       - name: sensor
+        env:
+        - name: SIM_TRANSPORT_MODE
+          value: mqtt
+        - name: SIM_MQTT_HOST
+          value: emqx-nlb.maintai.svc.cluster.local
+        - name: SIM_MQTT_PORT
+          value: "8883"
+        - name: SIM_MQTT_TLS_ENABLED
+          value: "true"
+        - name: SIM_MQTT_PUBLISH_STATUS
+          value: "false"
+        - name: SIM_MQTT_CA_CERTS
+          value: /certs/mqtt/ca.crt
+        - name: SIM_MQTT_CERTFILE
+          value: /certs/mqtt/tls.crt
+        - name: SIM_MQTT_KEYFILE
+          value: /certs/mqtt/tls.key
+        - name: SIM_MQTT_TOPIC_PREFIX
+          value: maintai/v1/site/production/machines
         volumeMounts:
         - name: mqtt-tls
           mountPath: /certs/mqtt
@@ -215,7 +240,7 @@ spec:
           defaultMode: 288
       - name: mqtt-tls
         secret:
-          secretName: REPLACE_WITH_MQTT_TLS_SECRET
+          secretName: sensor-mqtt-client-tls
           defaultMode: 288
       - name: state
         persistentVolumeClaim: null
@@ -232,4 +257,30 @@ spec:
       - name: tokens
         secret:
           secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
+          defaultMode: 288
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redpanda-connect
+spec:
+  template:
+    spec:
+      containers:
+      - name: redpanda-connect
+        env:
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: msk-scram-ingestion
+              key: username
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: msk-scram-ingestion
+              key: password
+      volumes:
+      - name: mqtt-client
+        secret:
+          secretName: connect-mqtt-client-tls
           defaultMode: 288

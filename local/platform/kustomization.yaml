@@ -10,10 +10,10 @@ resources:
 - redis.yaml
 - rag-cache.yaml
 - kafka.yaml
-- mosquitto.yaml
 - emqx.yaml
 - minio.yaml
 - keycloak.yaml
+- processing-ml-oidc.yaml
 - bootstrap.yaml
 configMapGenerator:
 - name: local-keycloak-realm
@@ -26,9 +26,6 @@ configMapGenerator:
 - name: local-kafka-topics
   files:
   - topics.sh
-- name: local-mosquitto-config
-  files:
-  - mosquitto.conf
 - name: local-minio-bootstrap
   files:
   - minio.sh

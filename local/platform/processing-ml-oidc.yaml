@@ -1,0 +1,20 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: local-oidc-processing-ml
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: local-oidc-processing-ml
+    creationPolicy: Owner
+  data:
+  - secretKey: client_secret
+    remoteRef:
+      key: maintai/local/oidc/processing-ml
+      property: client_secret

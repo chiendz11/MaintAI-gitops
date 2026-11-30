@@ -198,29 +198,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-sensor-ingestion-to-mosquitto
-  namespace: maintai-local
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: mosquitto
-  policyTypes:
-  - Ingress
-  ingress:
-  - from:
-    - podSelector:
-        matchExpressions:
-        - key: app.kubernetes.io/name
-          operator: In
-          values:
-          - sensor
-    ports:
-    - protocol: TCP
-      port: 1883
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
   name: allow-prometheus-to-k8s-api
   namespace: maintai-local
 spec:
@@ -282,8 +259,6 @@ spec:
           - sensor
           - redpanda-connect
     ports:
-    - protocol: TCP
-      port: 1883
     - protocol: TCP
       port: 8883
   - ports:

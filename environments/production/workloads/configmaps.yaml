@@ -95,6 +95,8 @@ metadata:
 data:
   MQTT_URL: ssl://emqx-nlb.maintai.svc.cluster.local:8883
   MQTT_TOPIC_FILTER: maintai/v1/site/+/machines/+/telemetry
+  KAFKA_TLS_ENABLED: 'true'
+  KAFKA_SASL_MECHANISM: SCRAM-SHA-512
   KAFKA_BROKERS: REPLACE_WITH_MSK_BOOTSTRAP_BROKERS
   KAFKA_TOPIC_READINGS: sensor.readings
   KAFKA_TOPIC_REJECTED: sensor.rejected
@@ -128,3 +130,27 @@ data:
   OPENBLAS_NUM_THREADS: '1'
   SERVICE_ROLE: shadow
   UVICORN_WORKERS: '1'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ml-oidc-config
+  namespace: maintai
+data:
+  ML_OIDC_PROVIDER: cognito
+  ML_OIDC_ISSUER: https://cognito-idp.REPLACE_WITH_REGION.amazonaws.com/REPLACE_WITH_COGNITO_POOL_ID
+  ML_OIDC_JWKS_URL: https://cognito-idp.REPLACE_WITH_REGION.amazonaws.com/REPLACE_WITH_COGNITO_POOL_ID/.well-known/jwks.json
+  ML_OIDC_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_ML_CLIENT_ID
+  ML_OIDC_REQUIRED_SCOPE: https://api.REPLACE_WITH_DOMAIN/ml:predict
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-ml-oauth-config
+  namespace: maintai
+data:
+  ML_BASE_URL: http://ml-service-mirror:8001
+  PROCESSING_ML_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
+  PROCESSING_ML_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_ML_CLIENT_ID
+  PROCESSING_ML_OAUTH_SCOPE: https://api.REPLACE_WITH_DOMAIN/ml:predict
+  PROCESSING_ML_OAUTH_SECRET_FILE: /credentials/ml/client_secret
