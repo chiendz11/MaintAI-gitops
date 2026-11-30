@@ -35,7 +35,7 @@ spec:
         type: RuntimeDefault
     initContainers:
     - name: fetch-and-verify-models
-      image: ghcr.io/chiendz11/maintai-automation:sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
+      image: ghcr.io/chiendz11/maintai-automation:sha-8e810e40817765d811df7f39d5423c72deefdeaf
       imagePullPolicy: IfNotPresent
       command:
       - python
@@ -73,7 +73,7 @@ spec:
           memory: 256Mi
     containers:
     - name: kserve-container
-      image: ghcr.io/chiendz11/maintai-ml-service:sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
+      image: ghcr.io/chiendz11/maintai-ml-service@sha256:23a97465be29e725cfc992fb7c32c9c57959230951ce06f23c71879e2364c428
       imagePullPolicy: IfNotPresent
       ports:
       - containerPort: 8001

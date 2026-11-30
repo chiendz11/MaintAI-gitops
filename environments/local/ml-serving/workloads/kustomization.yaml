@@ -27,7 +27,7 @@ configMapGenerator:
   - MODEL_DIR=/local/models/logreg-baseline-v0
   - OMP_NUM_THREADS=1
   - OPENBLAS_NUM_THREADS=1
-  - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+  - PRODUCER_GIT_SHA=8e810e40817765d811df7f39d5423c72deefdeaf
   - S3_ENDPOINT_URL=http://minio:9000
   - SERVICE_ROLE=champion
   - UVICORN_WORKERS=1

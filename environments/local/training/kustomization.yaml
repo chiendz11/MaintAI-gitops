@@ -15,7 +15,7 @@ resources:
 images:
   - name: registry.invalid/maintai/training
     newName: ghcr.io/chiendz11/maintai-training
-    newTag: sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
+    newTag: sha-8e810e40817765d811df7f39d5423c72deefdeaf
   - name: registry.invalid/maintai/automation
     newName: ghcr.io/chiendz11/maintai-automation
-    newTag: sha-5dd36e69c6b5570fbe863ef36612c4b39473c85b
+    newTag: sha-8e810e40817765d811df7f39d5423c72deefdeaf
