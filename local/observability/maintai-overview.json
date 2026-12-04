@@ -47,7 +47,7 @@
       "gridPos": {"x": 6, "y": 0, "w": 6, "h": 6},
       "targets": [
         {
-          "expr": "maintai_sensor_active_machines or vector(100)",
+          "expr": "sum(maintai_simulator_machines{state=\"RUNNING\"}) or vector(0)",
           "refId": "A"
         }
       ],
@@ -247,6 +247,30 @@
             {"type": "value", "options": {"0": {"text": "DOWN"}, "1": {"text": "READY"}}}
           ]
         }
+      }
+    },
+    {
+      "id": 10,
+      "type": "alertlist",
+      "title": "Active & Firing System Alerts",
+      "gridPos": {"x": 12, "y": 22, "w": 12, "h": 6},
+      "options": {
+        "alertInstanceLabelFilter": "",
+        "alertName": "",
+        "dashboardAlerts": false,
+        "groupBy": [],
+        "groupMode": "default",
+        "maxItems": 20,
+        "showOptions": "current",
+        "sortOrder": 1,
+        "stateFilter": {
+          "error": true,
+          "firing": true,
+          "noData": false,
+          "normal": false,
+          "pending": true
+        },
+        "viewMode": "list"
       }
     }
   ]
