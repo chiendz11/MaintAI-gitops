@@ -60,6 +60,9 @@ spec:
             drop:
             - ALL
         volumeMounts:
+        - name: mqtt-client
+          mountPath: /certs/mqtt
+          readOnly: true
         - name: tmp
           mountPath: /tmp
         readinessProbe:
@@ -77,5 +80,9 @@ spec:
           timeoutSeconds: 2
           failureThreshold: 3
       volumes:
+      - name: mqtt-client
+        secret:
+          secretName: local-connect-mqtt-client-tls
+          defaultMode: 288
       - name: tmp
         emptyDir: {}

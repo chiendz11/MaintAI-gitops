@@ -57,8 +57,8 @@ configMapGenerator:
       - BUSINESS_RAG_URL=http://rag-service:8002
       - BUSINESS_REDIS_URL=redis://redis:6379/0
       - BUSINESS_ROLES_CLAIM=roles
-      - BUSINESS_SSE_COALESCE_SECONDS=0.25
-      - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
+      - BUSINESS_SSE_COALESCE_SECONDS=0.5
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: business-consumer-config
     literals:
       - BUSINESS_ALERT_NOTIFY_CHANNEL=maintai_business_alert_v1
@@ -79,7 +79,7 @@ configMapGenerator:
       - KAFKA_LOCAL_MODE=true
       - KAFKA_POLL_INTERVAL_SECONDS=0.01
       - KAFKA_SECURITY_PROTOCOL=PLAINTEXT
-      - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: business-worker-config
     literals:
       - BUSINESS_DRIFT_BUCKET=maintai-drift
@@ -100,15 +100,15 @@ configMapGenerator:
       - BUSINESS_WORKER_HOST=0.0.0.0
       - BUSINESS_WORKER_PORT=8084
       - BUSINESS_WORKER_PROFILE=local-test
-      - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: redpanda-connect-config
     literals:
       - KAFKA_BROKERS=kafka:9092
       - KAFKA_TOPIC_READINGS=sensor.readings
       - KAFKA_TOPIC_REJECTED=sensor.rejected
       - MQTT_TOPIC_FILTER=maintai/v1/site/+/machines/+/telemetry
-      - MQTT_URL=tcp://emqx:1883
-      - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
+      - MQTT_URL=ssl://emqx:8883
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: frontend-config
     literals:
       - 'runtime-config.json={"apiBaseUrl": "/api/v1", "auth": {"audience": "maintai-business-local",
@@ -125,10 +125,17 @@ configMapGenerator:
       - OMP_NUM_THREADS=1
       - OPENBLAS_NUM_THREADS=1
       - SERVICE_ROLE=champion
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
       - S3_ENDPOINT_URL=http://minio:9000
   - name: ml-service-shadow-config
     literals:
+      - ML_OIDC_PROVIDER=keycloak
+      - ML_OIDC_ISSUER=https://auth.maintai.localhost/realms/maintai
+      - ML_OIDC_JWKS_URL=https://keycloak:8443/realms/maintai/protocol/openid-connect/certs
+      - ML_OIDC_CLIENT_ID=maintai-processing-ml
+      - ML_OIDC_AUDIENCE=maintai-ml-local
+      - ML_OIDC_REQUIRED_SCOPE=ml:predict
+      - ML_OIDC_CA_FILE=/keycloak-m2m-ca/ca.crt
       - AWS_DEFAULT_REGION=us-east-1
       - AWS_REGION=us-east-1
       - MAINTAI_LOCAL_ONLY=1
@@ -139,7 +146,7 @@ configMapGenerator:
       - OPENBLAS_NUM_THREADS=1
       - SERVICE_ROLE=shadow
       - UVICORN_WORKERS=1
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
       - S3_ENDPOINT_URL=http://minio:9000
   - name: processing-outbox-relay-config
     literals:
@@ -156,7 +163,7 @@ configMapGenerator:
       - PROCESSING_HEALTH_HOST=0.0.0.0
       - PROCESSING_HEALTH_PORT=8082
       - PROCESSING_PROFILE=local-fixture
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: processing-read-api-config
     literals:
       - PROCESSING_CLEANER_DRY_RUN=true
@@ -177,10 +184,10 @@ configMapGenerator:
       - PROCESSING_READ_PROFILE=local-test
       - PROCESSING_READ_ROLES_CLAIM=roles
       - PROCESSING_RETENTION_ENABLED=false
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: processing-worker-artifacts
     literals:
-      - 'artifacts.json=[{"path": "/local/fixtures/model-identity.json", "sha256": "a884a79e45086ae4df1e596c3ea05500e7413b86dd553931c9fe8f47d921322b"}]'
+      - 'artifacts.json=[{"path": "/local/fixtures/model-identity.json", "sha256": "89073c1b1121899f827584b7a4373f5fe92e4d767e92d9fc7af8fe355630cc0c"}]'
   - name: processing-worker-config
     literals:
       - BUSINESS_BASE_URL=http://business-api:8003
@@ -195,6 +202,11 @@ configMapGenerator:
       - KAFKA_POLL_INTERVAL_SECONDS=0.01
       - KAFKA_SECURITY_PROTOCOL=PLAINTEXT
       - ML_BASE_URL=http://ml-service-mirror:8001
+      - PROCESSING_ML_OAUTH_TOKEN_URL=https://keycloak:8443/realms/maintai/protocol/openid-connect/token
+      - PROCESSING_ML_OAUTH_CLIENT_ID=maintai-processing-ml
+      - PROCESSING_ML_OAUTH_SECRET_FILE=/credentials/ml/client_secret
+      - PROCESSING_ML_OAUTH_SCOPE=ml:predict
+      - PROCESSING_ML_OAUTH_CA_FILE=/keycloak-m2m-ca/ca.crt
       - PROCESSING_EXECUTION_MODE=keyed
       - PROCESSING_HEALTH_HOST=0.0.0.0
       - PROCESSING_HEALTH_PORT=8081
@@ -210,7 +222,7 @@ configMapGenerator:
       - PROCESSING_RISK_POLICY_FILE=/local/config/risk-policy.json
       - PROCESSING_SCHEMA_DIRECTORY=/app/http-contracts
       - PROCESSING_UNAVAILABLE_ALERT_DISPOSITION=BLOCKED
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: rag-service-config
     literals:
       - AWS_DEFAULT_REGION=us-east-1
@@ -225,7 +237,7 @@ configMapGenerator:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       - MODEL_LOCAL_FILES_ONLY=true
       - OMP_NUM_THREADS=2
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
       - RAG_MAX_COSINE_DISTANCE=0.65
       - RAG_OIDC_AUDIENCE=maintai-rag
       - RAG_OIDC_ISSUER=https://auth.maintai.localhost/realms/maintai
@@ -238,7 +250,7 @@ configMapGenerator:
       - 'artifacts.json=[{"path": "/local/datasets/ai4i2020.csv", "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"}]'
   - name: sensor-config
     literals:
-      - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
       - SIM_AUTH_MODE=jwt
       - SIM_CONTROL_SCOPE=simulator:control
       - SIM_DATASET_PATH=/local/datasets/ai4i2020.csv
@@ -252,8 +264,13 @@ configMapGenerator:
       - SIM_LOOP_DATASET=true
       - SIM_MACHINES_CLAIM=machine_ids
       - SIM_MACHINE_COUNT=50
-      - SIM_MQTT_HOST=emqx.maintai-local.svc.cluster.local
-      - SIM_MQTT_PORT=1883
+      - SIM_MQTT_HOST=emqx
+      - SIM_MQTT_PORT=8883
+      - SIM_MQTT_TLS_ENABLED=true
+      - SIM_MQTT_PUBLISH_STATUS=false
+      - SIM_MQTT_CA_CERTS=/certs/mqtt/ca.crt
+      - SIM_MQTT_CERTFILE=/certs/mqtt/tls.crt
+      - SIM_MQTT_KEYFILE=/certs/mqtt/tls.key
       - SIM_MQTT_TOPIC_PREFIX=maintai/v1/site/local/machines
       - SIM_OAUTH_CLIENT_ID=maintai-sensor
       - SIM_OAUTH_SCOPE=sensor:write
@@ -284,7 +301,7 @@ configMapGenerator:
       - KAFKA_LOCAL_MODE=true
       - KAFKA_POLL_INTERVAL_SECONDS=0.01
       - KAFKA_SECURITY_PROTOCOL=PLAINTEXT
-      - PRODUCER_GIT_SHA=2df0a914287a86f3500731ba05a2ba866bbee160
+      - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
       - S3_ADDRESSING_STYLE=path
       - S3_ALLOW_UNVERSIONED=false
       - S3_ENDPOINT_URL=http://minio:9000
@@ -315,53 +332,54 @@ configMapGenerator:
 images:
   - name: registry.invalid/maintai-local/dev-tools
     newName: maintai-local/dev-tools
-    newTag: image-e652aeaa23867cabcdb6e6018fbbc1e6d8cae965340c44ee9a7c81208d84c6cb
+    newTag: image-9a8508e2892278dbb023eb23e903b9b47d5f18ad6f00b7830066198e7e3bf610
   - name: registry.invalid/maintai-local/business-api
-    newName: maintai-local/business-api
-    newTag: image-11b06adf09d6cc6d73449a0ee270968467d42a7d00c6d8e105545c6192abfbec
+    newName: ghcr.io/chiendz11/maintai-business-api
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/business-consumer
-    newName: maintai-local/business-consumer
-    newTag: image-6cbccbe183af71f47b19faef177dec7a425cb16cf244fe9bd82177a2ed1069c1
+    newName: ghcr.io/chiendz11/maintai-business-consumer
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/drift-worker
     newName: ghcr.io/chiendz11/maintai-drift-worker
-    newTag: sha-94248e49bd84b112162244f62b25fd466cbf82f4
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/frontend
     newName: ghcr.io/chiendz11/maintai-frontend
-    newTag: sha-57169209bd959156e1c923c79b672b4d98a871ce
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/ingestion-connect
-    newName: maintai-local/ingestion-connect
-    newTag: image-21b7b4a6e205a623346354aa3177bff68554f500ee8244c5de79842006106951
+    newName: ghcr.io/chiendz11/maintai-ingestion-connect
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/ml-service
     newName: ghcr.io/chiendz11/maintai-ml-service
-    newTag: sha-89aae6d410c2ee57a8f39073571ca124bb2f5238
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/ml-service-shadow
     newName: ghcr.io/chiendz11/maintai-ml-service
-    newTag: sha-89aae6d410c2ee57a8f39073571ca124bb2f5238
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/processing-outbox-relay
     newName: ghcr.io/chiendz11/maintai-processing-outbox-relay
-    newTag: sha-ac6fc794ac12c2886d695683c0f26bf5a00f23d2
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/processing-read-api
     newName: ghcr.io/chiendz11/maintai-processing-read-api
-    newTag: sha-c2bce0081dfef67345d81f1edf58996a603681ac
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/processing-worker
     newName: ghcr.io/chiendz11/maintai-processing-worker
-    newTag: sha-ac6fc794ac12c2886d695683c0f26bf5a00f23d2
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/rag-service
-    newName: maintai-local/rag-service
-    newTag: image-a24d173a751a1e16267942c9e1785a5c7fb92bdec74b1632736242dd0c96d984
+    newName: ghcr.io/chiendz11/maintai-rag-service
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/sensor
     newName: ghcr.io/chiendz11/maintai-sensor
-    newTag: sha-ac6fc794ac12c2886d695683c0f26bf5a00f23d2
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/simulator-ui
     newName: ghcr.io/chiendz11/maintai-simulator-ui
-    newTag: sha-94248e49bd84b112162244f62b25fd466cbf82f4
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai-local/storage-consumer
     newName: ghcr.io/chiendz11/maintai-storage-consumer
-    newTag: sha-f3466035b61c09ab81751afbe004be959747178f
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: registry.invalid/maintai/automation
     newName: ghcr.io/chiendz11/maintai-automation
-    newTag: sha-94248e49bd84b112162244f62b25fd466cbf82f4
+    newTag: sha-4fa2c87b6604cda9c085cfee217a6c1405863627
 patches:
+  - path: zero-trust-mounts.yaml
   - patch: |-
       apiVersion: apps/v1
       kind: Deployment

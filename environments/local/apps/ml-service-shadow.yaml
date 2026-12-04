@@ -56,6 +56,9 @@ spec:
             drop:
             - ALL
         volumeMounts:
+        - name: keycloak-m2m-ca
+          mountPath: /keycloak-m2m-ca
+          readOnly: true
         - name: tmp
           mountPath: /tmp
         - name: models
@@ -86,6 +89,13 @@ spec:
           timeoutSeconds: 5
           failureThreshold: 5
       volumes:
+      - name: keycloak-m2m-ca
+        secret:
+          secretName: local-keycloak-m2m-tls
+          defaultMode: 288
+          items:
+          - key: ca.crt
+            path: ca.crt
       - name: tmp
         emptyDir: {}
       - name: models

@@ -12,6 +12,13 @@ resources:
 configMapGenerator:
 - name: ml-service-champion-config
   literals:
+  - ML_OIDC_PROVIDER=keycloak
+  - ML_OIDC_ISSUER=https://auth.maintai.localhost/realms/maintai
+  - ML_OIDC_JWKS_URL=https://keycloak:8443/realms/maintai/protocol/openid-connect/certs
+  - ML_OIDC_CLIENT_ID=maintai-processing-ml
+  - ML_OIDC_AUDIENCE=maintai-ml-local
+  - ML_OIDC_REQUIRED_SCOPE=ml:predict
+  - ML_OIDC_CA_FILE=/keycloak-m2m-ca/ca.crt
   - AWS_DEFAULT_REGION=us-east-1
   - AWS_REGION=us-east-1
   - MAINTAI_LOCAL_ONLY=1
@@ -20,7 +27,7 @@ configMapGenerator:
   - MODEL_DIR=/local/models/logreg-baseline-v0
   - OMP_NUM_THREADS=1
   - OPENBLAS_NUM_THREADS=1
-  - PRODUCER_GIT_SHA=5b4664bb24e9f107c00a83e1faffb72fc5c1f4e3
+  - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - S3_ENDPOINT_URL=http://minio:9000
   - SERVICE_ROLE=champion
   - UVICORN_WORKERS=1

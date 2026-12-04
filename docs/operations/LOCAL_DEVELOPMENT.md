@@ -10,7 +10,7 @@ Tài liệu này mô tả cấu trúc desired state local trong `MaintAI-gitops`
 | :--- | :--- |
 | [`base/`](../../base/) | Manifest Kustomize gốc dùng chung cho cả Local & Production (Deployments, Services chuẩn CoreDNS cho 12 microservices). |
 | [`applications/local/`](../../applications/local/) & [`bootstrap/local/`](../../bootstrap/local/) | Root Application, `AppProject`, 11 child Argo Applications (`platform`, `observability`, `apps`, `training`, `argo-events`, `argo-workflows`, `knative-crds`, `knative-serving`, `kserve-crds`, `kserve`, `ml-serving`) và `ImageUpdater` CR theo dõi nhánh `main`. |
-| [`local/platform/`](../../local/platform/) & [`environments/local/platform/`](../../environments/local/platform/) | Argo source path `platform`: PostgreSQL 17 + pgvector, Kafka 4 KRaft, Eclipse Mosquitto 2.1.4 (PVC 1Gi `sync-wave: '-30'`), MinIO, Keycloak dev, `cert-manager` Issuer & certificates. |
+| [`local/platform/`](../../local/platform/) & [`environments/local/platform/`](../../environments/local/platform/) | Argo source path `platform`: PostgreSQL 17 + pgvector, Kafka 4 KRaft, EMQX 5.8.6 dùng mTLS, MinIO, Keycloak dev, `cert-manager` Issuer & certificates. |
 | [`local/observability/`](../../local/observability/) & [`environments/local/observability/`](../../environments/local/observability/) | Argo source path `observability`: Prometheus (gồm scrape KServe/Knative), Grafana native UI/provisioning, Pushgateway, Loki & Promtail. |
 | [`environments/local/ml-serving/`](../../environments/local/ml-serving/) | Argo source paths `ml-serving` (`crds`, `core`, `workloads`): Knative Serving `v1.21.3`, Kourier `v1.21.1`, KServe `v0.18.1`, `InferenceService/ml-service-champion` (KPA `min=2/max=6`, `UVICORN_WORKERS=1`) và `ml-service-mirror` (Nginx 5% shadow). |
 | [`environments/local/apps/`](../../environments/local/apps/) | Argo source path `apps`: Overlays ứng dụng, `redpanda-connect` (`$share/maintai-ingest` MQTT QoS 1 -> Kafka), PreSync DB Migration Hooks (chờ `postgres:5432` TCP cho `kube-router`), ExternalSecrets (ESO), Ingress `*.maintai.localhost`, HPA, PDB, NetworkPolicies (`allow-to-emqx`), `ml-service-shadow`, `images` tags trong `kustomization.yaml`. |
@@ -26,8 +26,8 @@ Tài liệu này mô tả cấu trúc desired state local trong `MaintAI-gitops`
 
 Môi trường local sử dụng mô hình **cloud-native Kubernetes** thuần túy (không còn loopback adapter sidecars):
 
-- **Service Discovery trực tiếp qua CoreDNS:** Các service gọi nhau theo chuẩn Kubernetes DNS nội bộ (`postgres:5432`, `kafka:9092`, `emqx:8883`/`1883`, `ml-service-mirror:8001`, `kourier-internal.kourier-system.svc.cluster.local:80`, `ml-service-shadow:8001`, `processing-read-api:8004`, `keycloak:8080`). `NetworkPolicy` chặn mặc định (`default-deny-all`), mở tường minh qua `allow-intra-namespace`, `allow-to-emqx`, `allow-mirror-to-kourier-internal`, `allow-knative-kourier-to-kserve-predictor`; riêng hook `business-db-migration` chờ `postgres:5432` TCP sẵn sàng trước khi migrate để tránh race khởi tạo ipset của `kube-router`.
-- **TLS bằng `cert-manager`:** Sử dụng namespaced Issuer & Certificate resources để cấp phát chứng chỉ TLS cho **Ingress local** (`maintai-ingress-tls` cho `*.maintai.localhost` và `*.maintai.local`), **EMQX MQTTS** (`local-mqtt-tls`) và **Keycloak issuer HTTPS** (`local-dev-tls` trên `https://127.0.0.1:18490/realms/maintai`); service-to-service nội bộ giữ HTTP qua CoreDNS + `NetworkPolicy` + JWT. Browser trên laptop cần tin cậy `ca.crt` do `Maint-infrastructure` tạo.
+- **Service Discovery trực tiếp qua CoreDNS:** Các service gọi nhau theo chuẩn Kubernetes DNS nội bộ (`postgres:5432`, `kafka:9092`, `emqx:8883`, `ml-service-mirror:8001`, `kourier-internal.kourier-system.svc.cluster.local:80`, `ml-service-shadow:8001`, `processing-read-api:8004`, `keycloak:8080`). `NetworkPolicy` chặn mặc định (`default-deny-all`), mở tường minh qua `allow-intra-namespace`, `allow-to-emqx`, `allow-mirror-to-kourier-internal`, `allow-knative-kourier-to-kserve-predictor`; riêng hook `business-db-migration` chờ `postgres:5432` TCP sẵn sàng trước khi migrate để tránh race khởi tạo ipset của `kube-router`.
+- **TLS bằng `cert-manager`:** Sử dụng namespaced Issuer & Certificate resources để cấp phát chứng chỉ TLS cho **Ingress local** (`maintai-ingress-tls` cho `*.maintai.localhost` và `*.maintai.local`), **EMQX MQTTS** (`local-mqtt-tls` và client certificates từ `local-mqtt-ca`) và **Keycloak issuer HTTPS** (`local-dev-tls` trên `https://127.0.0.1:18490/realms/maintai`); service-to-service nội bộ giữ HTTP qua CoreDNS + `NetworkPolicy` + JWT. Browser trên laptop cần tin cậy `ca.crt` do `Maint-infrastructure` tạo.
 - **OIDC / M5 Token Flows:**
   - **Business UI / Simulator UI:** Public PKCE clients độc lập; Business edge `/api` trỏ tới `business-api:8003`, Simulator edge `/api` trỏ tới `sensor:8005`.
   - **Worker → Business Registry & ML:** Service token theo machine scope (`VIEWER` đọc registry, không mutation).
@@ -79,3 +79,40 @@ Môi trường local sử dụng mô hình **cloud-native Kubernetes** thuần t
 | Rollout ứng dụng | App CI push GHCR → Image Updater PR → review/merge `main` → Argo CD reconcile |
 
 *(Lưu ý: không chép raw credentials/Secrets giữa cụm cũ và cụm mới; giữ nguyên `source_sequence` và raw S3 evidence.)*
+
+
+## MQTT mTLS và OAuth giữa Processing và ML
+
+EMQX nhận MQTT qua TLS hai chiều trên 8883. `local-mqtt-ca` cấp chứng chỉ
+server, Edge, Sensor pod và Redpanda Connect. Edge và Sensor có khóa riêng và
+cùng quyền publisher `maintai-edge-gateway`. Connect dùng CN
+`maintai-ingestion-connect`; nó đăng ký bộ lọc shared theo cấu hình ứng dụng.
+EMQX 5.8.6 đưa bộ lọc gốc vào ACL sau khi bỏ tiền tố shared. ACL kiểm chính xác
+bộ lọc telemetry và quyền subscribe, bao gồm cả subscription thường có cùng
+bộ lọc. Các listener MQTT khác ở EMQX đã tắt. Khi nâng cấp cụm cũ với Argo prune
+tắt, kiểm tra Mosquitto đã được retire trước khi nghiệm thu.
+
+Processing lấy access token qua HTTPS trên `keycloak:8443`, dùng client
+`maintai-processing-ml` và tùy chọn scope `ml:predict`. Mirror chuyển header
+Authorization tới champion và shadow. Cả hai xác minh chữ ký JWKS, issuer,
+audience, client ID và scope. Chạy `python -m localdev seed-ml-oauth` ở repo
+infrastructure để nạp credential vào LocalStack trước khi sync platform.
+ExternalSecret cấp cùng một credential cho Keycloak và Processing. Kafka local
+vẫn dùng PLAINTEXT.
+
+Keycloak chỉ import realm khi realm chưa tồn tại. Khi dùng database Keycloak
+đang hoạt động, thêm scope và confidential service client mới từ
+`local/platform/maintai-realm.json` bằng Admin Console hoặc Admin API. Dùng cùng
+credential đã nạp vào LocalStack, giữ các client/users hiện có. Kiểm access
+token có `aud=maintai-ml-local`, `azp=maintai-processing-ml` và scope
+`ml:predict` trước khi mở lại Processing.
+
+Production dùng AWS Secrets Manager chứa leaf certificates và CA bundle theo
+các ExternalSecret phía workloads. Server cert phải có SAN
+`emqx-nlb.maintai.svc.cluster.local` và tên gateway công bố cho Edge.
+Connect dùng client-auth leaf CN `maintai-ingestion-connect`; các publisher dùng
+CN `maintai-edge-gateway` với khóa riêng. Secrets Manager giữ cấu trúc
+`tls.crt`, `tls.key`, `ca.crt`. Secret `cognito-processing-ml` cần
+`client_secret` cho Cognito client mới. Sau khi cấp credential, đồng bộ non-secret
+params trước khi phát hành image hỗ trợ `ML_OIDC_*`. Provider Cognito kiểm
+`token_use=access`, `client_id` đúng và scope đầy đủ của resource server.

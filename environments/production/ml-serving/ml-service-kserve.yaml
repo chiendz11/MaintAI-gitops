@@ -82,6 +82,8 @@ spec:
       envFrom:
       - configMapRef:
           name: ml-service-champion-config
+      - configMapRef:
+          name: ml-oidc-config
       - secretRef:
           name: ml-api-auth
       resources:

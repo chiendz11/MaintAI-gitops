@@ -41,6 +41,36 @@
   },
   "clients": [
     {
+      "clientId": "maintai-processing-ml",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "secret": "${PROCESSING_ML_CLIENT_SECRET}",
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [
+        "ml:predict"
+      ],
+      "protocolMappers": [
+        {
+          "name": "ml-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "maintai-ml-local",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "maintai-business-ui",
       "enabled": true,
       "protocol": "openid-connect",
@@ -518,6 +548,14 @@
     }
   ],
   "clientScopes": [
+    {
+      "name": "ml:predict",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      }
+    },
     {
       "name": "profile",
       "protocol": "openid-connect",

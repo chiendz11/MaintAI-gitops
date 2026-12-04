@@ -77,7 +77,7 @@
       "gridPos": {"x": 12, "y": 0, "w": 6, "h": 6},
       "targets": [
         {
-          "expr": "maintai_sensor_pending_spool or vector(0)",
+          "expr": "sum(maintai_simulator_spool_pending_count) or vector(0)",
           "refId": "A"
         }
       ],
@@ -191,14 +191,19 @@
       "gridPos": {"x": 0, "y": 14, "w": 12, "h": 8},
       "targets": [
         {
-          "expr": "sum(rate(maintai_sensor_generated_total[1m]))",
-          "legendFormat": "Generated (msg/s)",
+          "expr": "sum(rate(maintai_simulator_generated_total[1m]))",
+          "legendFormat": "Generated / s",
           "refId": "A"
         },
         {
-          "expr": "sum(rate(maintai_sensor_attempts_total[1m]))",
-          "legendFormat": "HTTP Ingestion Attempts",
+          "expr": "sum by (outcome) (rate(maintai_simulator_send_attempts_total[1m]))",
+          "legendFormat": "Send {{outcome}} / s",
           "refId": "B"
+        },
+        {
+          "expr": "sum(rate(maintai_simulator_spool_dropped_total[1m])) or vector(0)",
+          "legendFormat": "Spool Dropped / s",
+          "refId": "C"
         }
       ],
       "fieldConfig": {

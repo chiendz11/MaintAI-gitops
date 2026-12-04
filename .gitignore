@@ -21,3 +21,6 @@ dist/
 .local/
 *.log
 .ci-app/
+ca.crt
+client.crt
+idp-ca.crt

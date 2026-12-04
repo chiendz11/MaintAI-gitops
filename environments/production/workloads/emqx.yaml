@@ -21,6 +21,30 @@ spec:
     port: 8883
     targetPort: 8883
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: emqx-headless
+  namespace: maintai
+  labels:
+    app.kubernetes.io/name: emqx
+    app.kubernetes.io/part-of: maintai
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: emqx
+  ports:
+  - name: mqtts
+    port: 8883
+    targetPort: 8883
+  - name: ekka
+    port: 4370
+    targetPort: 4370
+  - name: gen-rpc
+    port: 5370
+    targetPort: 5370
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -30,7 +54,7 @@ metadata:
     app.kubernetes.io/name: emqx
     app.kubernetes.io/part-of: maintai
 spec:
-  serviceName: emqx-nlb
+  serviceName: emqx-headless
   replicas: 0
   selector:
     matchLabels:
@@ -54,12 +78,38 @@ spec:
         image: emqx/emqx:5.8.6
         imagePullPolicy: IfNotPresent
         env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: EMQX_NODE__NAME
-          value: emqx@127.0.0.1
+          value: emqx@$(POD_IP)
+        - name: EMQX_CLUSTER__DISCOVERY_STRATEGY
+          value: dns
+        - name: EMQX_CLUSTER__DNS__NAME
+          value: emqx-headless.maintai.svc.cluster.local
+        - name: EMQX_CLUSTER__DNS__RECORD_TYPE
+          value: a
         - name: EMQX_BROKER__SHARED_SUBSCRIPTION_STRATEGY
           value: hash_topic
         - name: EMQX_LISTENERS__TCP__DEFAULT__ENABLE
           value: 'false'
+        - name: EMQX_LISTENERS__WS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__WSS__DEFAULT__ENABLE
+          value: "false"
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__VERIFY
+          value: verify_peer
+        - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__FAIL_IF_NO_PEER_CERT
+          value: "true"
+        - name: EMQX_MQTT__PEER_CERT_AS_USERNAME
+          value: cn
+        - name: EMQX_AUTHORIZATION__NO_MATCH
+          value: deny
+        - name: EMQX_AUTHORIZATION__DENY_ACTION
+          value: disconnect
+        - name: EMQX_AUTHORIZATION__SOURCES
+          value: '[{type = file, enable = true, path = "/opt/emqx/maintai-acl/acl.conf"}]'
         - name: EMQX_LISTENERS__SSL__DEFAULT__BIND
           value: 0.0.0.0:8883
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE
@@ -71,6 +121,10 @@ spec:
         ports:
         - name: mqtts
           containerPort: 8883
+        - name: ekka
+          containerPort: 4370
+        - name: gen-rpc
+          containerPort: 5370
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: false
@@ -78,6 +132,9 @@ spec:
             drop:
             - ALL
         volumeMounts:
+        - name: mqtt-acl
+          mountPath: /opt/emqx/maintai-acl
+          readOnly: true
         - name: mqtt-tls
           mountPath: /certs/mqtt
           readOnly: true
@@ -99,11 +156,35 @@ spec:
             cpu: '1'
             memory: 1Gi
       volumes:
+      - name: mqtt-acl
+        configMap:
+          name: emqx-mqtt-acl
       - name: mqtt-tls
         secret:
           secretName: mqtt-tls
           defaultMode: 288
-      - name: data
-        emptyDir: {}
       - name: log
         emptyDir: {}
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emqx-mqtt-acl
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+data:
+  acl.conf: |
+    %% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
+    {allow, {username, "maintai-edge-gateway"}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
+    {allow, {username, "maintai-ingestion-connect"}, subscribe, [{eq, "maintai/v1/site/+/machines/+/telemetry"}]}.
+    {deny, all}.

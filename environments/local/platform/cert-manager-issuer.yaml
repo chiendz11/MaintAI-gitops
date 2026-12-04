@@ -41,6 +41,36 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: local-mqtt-ca
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  isCA: true
+  commonName: local-mqtt-ca
+  secretName: local-mqtt-ca-keypair
+  duration: 8760h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned-issuer
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: local-mqtt-ca
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  ca:
+    secretName: local-mqtt-ca-keypair
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: local-mqtt-tls
   namespace: maintai-local
   annotations:
@@ -50,9 +80,10 @@ spec:
   privateKey:
     rotationPolicy: Always
   issuerRef:
-    name: maintai-ca-issuer
+    name: local-mqtt-ca
     kind: Issuer
     group: cert-manager.io
+  usages: ["server auth"]
   commonName: mqtt.maintai.localhost
   dnsNames:
   - emqx
@@ -64,3 +95,73 @@ spec:
   - localhost
   ipAddresses:
   - 127.0.0.1
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-edge-mqtt-client-tls
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  secretName: local-edge-mqtt-client-tls
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: local-mqtt-ca
+    kind: Issuer
+  commonName: maintai-edge-gateway
+  usages: ["client auth"]
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-sensor-mqtt-client-tls
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  secretName: local-sensor-mqtt-client-tls
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: local-mqtt-ca
+    kind: Issuer
+  commonName: maintai-edge-gateway
+  usages: ["client auth"]
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-connect-mqtt-client-tls
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  secretName: local-connect-mqtt-client-tls
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: local-mqtt-ca
+    kind: Issuer
+  commonName: maintai-ingestion-connect
+  usages: ["client auth"]
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: local-keycloak-m2m-tls
+  namespace: maintai-local
+  annotations:
+    argocd.argoproj.io/sync-wave: '-40'
+spec:
+  secretName: local-keycloak-m2m-tls
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: maintai-ca-issuer
+    kind: Issuer
+  dnsNames:
+  - keycloak
+  - keycloak.maintai-local.svc.cluster.local
+  usages: ["server auth"]

@@ -97,12 +97,19 @@ spec:
           - redpanda-connect
     ports:
     - protocol: TCP
-      port: 1883
-    - protocol: TCP
       port: 8883
   - ports:
     - protocol: TCP
       port: 8883
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: emqx
+    ports:
+    - protocol: TCP
+      port: 4370
+    - protocol: TCP
+      port: 5370
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
