@@ -21,6 +21,30 @@ spec:
     port: 8883
     targetPort: 8883
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: emqx-headless
+  namespace: maintai
+  labels:
+    app.kubernetes.io/name: emqx
+    app.kubernetes.io/part-of: maintai
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: emqx
+  ports:
+  - name: mqtts
+    port: 8883
+    targetPort: 8883
+  - name: ekka
+    port: 4370
+    targetPort: 4370
+  - name: gen-rpc
+    port: 5370
+    targetPort: 5370
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -30,7 +54,7 @@ metadata:
     app.kubernetes.io/name: emqx
     app.kubernetes.io/part-of: maintai
 spec:
-  serviceName: emqx-nlb
+  serviceName: emqx-headless
   replicas: 0
   selector:
     matchLabels:
@@ -54,8 +78,18 @@ spec:
         image: emqx/emqx:5.8.6
         imagePullPolicy: IfNotPresent
         env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: EMQX_NODE__NAME
-          value: emqx@127.0.0.1
+          value: emqx@$(POD_IP)
+        - name: EMQX_CLUSTER__DISCOVERY_STRATEGY
+          value: dns
+        - name: EMQX_CLUSTER__DNS__NAME
+          value: emqx-headless.maintai.svc.cluster.local
+        - name: EMQX_CLUSTER__DNS__RECORD_TYPE
+          value: a
         - name: EMQX_BROKER__SHARED_SUBSCRIPTION_STRATEGY
           value: hash_topic
         - name: EMQX_LISTENERS__TCP__DEFAULT__ENABLE
@@ -87,6 +121,10 @@ spec:
         ports:
         - name: mqtts
           containerPort: 8883
+        - name: ekka
+          containerPort: 4370
+        - name: gen-rpc
+          containerPort: 5370
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: false
@@ -125,10 +163,17 @@ spec:
         secret:
           secretName: mqtt-tls
           defaultMode: 288
-      - name: data
-        emptyDir: {}
       - name: log
         emptyDir: {}
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
 ---
 apiVersion: v1
 kind: ConfigMap
