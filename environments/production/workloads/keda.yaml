@@ -1,4 +1,4 @@
-# Production KEDA Kafka lag autoscaling using Strimzi SCRAM-SHA-512 + TLS.
+# Production KEDA Kafka lag autoscaling using Amazon MSK SCRAM-SHA-512 + TLS.
 # Paused at 0 replicas until production ECR digests, Secrets, and DB migrations are reviewed.
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
@@ -13,16 +13,13 @@ spec:
   - parameter: tls
     name: keda-kafka-auth-config
     key: KAFKA_TLS
-  - parameter: username
-    name: keda-kafka-auth-config
-    key: PROCESSING_KAFKA_USERNAME
   secretTargetRef:
+  - parameter: username
+    name: msk-scram-processing
+    key: username
   - parameter: password
     name: msk-scram-processing
     key: password
-  - parameter: ca
-    name: maintai-kafka-cluster-ca-cert
-    key: ca.crt
 ---
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
@@ -37,16 +34,13 @@ spec:
   - parameter: tls
     name: keda-kafka-auth-config
     key: KAFKA_TLS
-  - parameter: username
-    name: keda-kafka-auth-config
-    key: BUSINESS_KAFKA_USERNAME
   secretTargetRef:
+  - parameter: username
+    name: msk-scram-business
+    key: username
   - parameter: password
     name: msk-scram-business
     key: password
-  - parameter: ca
-    name: maintai-kafka-cluster-ca-cert
-    key: ca.crt
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject

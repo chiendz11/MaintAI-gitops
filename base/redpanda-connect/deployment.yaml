@@ -21,6 +21,7 @@ spec:
         prometheus.io/port: '4195'
     spec:
       automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

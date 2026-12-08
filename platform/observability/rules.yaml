@@ -155,3 +155,52 @@ spec:
       annotations:
         summary: Required app metrics are missing; healthy monitoring alone proves
           nothing
+    - alert: MaintAIEmqxClusterDegraded
+      expr: emqx_cluster_nodes_running < 3
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: EMQX cluster running node count dropped below 3
+    - alert: MaintAIEmqxMessagesDropped
+      expr: sum(rate(emqx_messages_dropped[5m])) > 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: EMQX broker is dropping MQTT messages
+    - alert: MaintAIKafkaUnderReplicatedPartitions
+      expr: sum(kafka_server_replicamanager_underreplicatedpartitions) > 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: Kafka cluster has under-replicated partitions
+    - alert: MaintAIKafkaOfflinePartitions
+      expr: sum(kafka_controller_kafkacontroller_offlinepartitionscount) > 0
+      for: 30s
+      labels:
+        severity: critical
+      annotations:
+        summary: Kafka cluster has offline partitions
+    - alert: MaintAIKafkaConsumerLagAtMaxScale
+      expr: (sum by (consumergroup) (kafka_consumergroup_lag) > 1000 and deriv(sum by (consumergroup) (kafka_consumergroup_lag)[10m:1m]) > 0) and on() (kube_horizontalpodautoscaler_status_current_replicas{namespace="maintai", horizontalpodautoscaler=~"keda-hpa-.*"} >= kube_horizontalpodautoscaler_spec_max_replicas{namespace="maintai", horizontalpodautoscaler=~"keda-hpa-.*"})
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: Kafka consumer group {{ $labels.consumergroup }} lag is rising at KEDA maxReplicas
+    - alert: MaintAIPvcDiskUsageHigh
+      expr: kubelet_volume_stats_used_bytes{namespace="maintai"} / kubelet_volume_stats_capacity_bytes{namespace="maintai"} > 0.75
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: PersistentVolumeClaim {{ $labels.persistentvolumeclaim }} usage exceeded 75%
+    - alert: MaintAIPvcDiskUsageCritical
+      expr: kubelet_volume_stats_used_bytes{namespace="maintai"} / kubelet_volume_stats_capacity_bytes{namespace="maintai"} > 0.85
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: PersistentVolumeClaim {{ $labels.persistentvolumeclaim }} usage exceeded 85%

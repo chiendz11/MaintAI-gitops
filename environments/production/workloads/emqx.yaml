@@ -1,5 +1,5 @@
-# Production EMQX MQTT Broker with MQTTS (8883) behind AWS NLB and hash_topic shared subscriptions.
-# Paused at 0 replicas until production MQTT TLS secret and NLB ingress CIDRs are reviewed.
+# Production HA 3-node EMQX MQTT Broker with MQTTS (8883) behind AWS NLB and hash_topic shared subscriptions.
+# Activated at 3 replicas with zone spread, PodDisruptionBudget, backpressure limits, and NLB HTTP /status checks.
 apiVersion: v1
 kind: Service
 metadata:
@@ -12,6 +12,13 @@ metadata:
     service.beta.kubernetes.io/aws-load-balancer-type: external
     service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
     service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-attributes: load_balancing.cross_zone.enabled=true
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol: http
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-port: '18083'
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-path: /status
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-interval: '10'
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-healthy-threshold: '2'
+    service.beta.kubernetes.io/aws-load-balancer-healthcheck-unhealthy-threshold: '2'
 spec:
   type: LoadBalancer
   selector:
@@ -44,6 +51,9 @@ spec:
   - name: gen-rpc
     port: 5370
     targetPort: 5370
+  - name: dashboard
+    port: 18083
+    targetPort: 18083
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -55,7 +65,7 @@ metadata:
     app.kubernetes.io/part-of: maintai
 spec:
   serviceName: emqx-headless
-  replicas: 0
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: emqx
@@ -66,6 +76,22 @@ spec:
         app.kubernetes.io/part-of: maintai
     spec:
       automountServiceAccountToken: false
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: emqx
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: emqx
+              topologyKey: kubernetes.io/hostname
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -118,6 +144,16 @@ spec:
           value: /certs/mqtt/tls.key
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CACERTFILE
           value: /certs/mqtt/ca.crt
+        - name: EMQX_DASHBOARD__LISTENERS__HTTP__BIND
+          value: 0.0.0.0:18083
+        - name: EMQX_LISTENERS__SSL__DEFAULT__MAX_CONNECTIONS
+          value: '50000'
+        - name: EMQX_LISTENERS__SSL__DEFAULT__MAX_CONN_RATE
+          value: 1000/s
+        - name: EMQX_MQTT__MAX_MQUEUE_LEN
+          value: '10000'
+        - name: EMQX_MQTT__MQUEUE_STORE_QOS0
+          value: 'false'
         ports:
         - name: mqtts
           containerPort: 8883
@@ -125,6 +161,8 @@ spec:
           containerPort: 4370
         - name: gen-rpc
           containerPort: 5370
+        - name: dashboard
+          containerPort: 18083
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: false
@@ -143,11 +181,19 @@ spec:
         - name: log
           mountPath: /opt/emqx/log
         readinessProbe:
-          tcpSocket:
-            port: 8883
+          httpGet:
+            path: /status
+            port: 18083
           periodSeconds: 10
           timeoutSeconds: 2
           failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /status
+            port: 18083
+          periodSeconds: 15
+          timeoutSeconds: 2
+          failureThreshold: 3
         resources:
           requests:
             cpu: 250m
@@ -185,6 +231,6 @@ metadata:
 data:
   acl.conf: |
     %% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
-    {allow, {username, "maintai-edge-gateway"}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
+    {allow, {username, {re, "^maintai-edge-gateway"}}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
     {allow, {username, "maintai-ingestion-connect"}, subscribe, [{eq, "maintai/v1/site/+/machines/+/telemetry"}]}.
     {deny, all}.

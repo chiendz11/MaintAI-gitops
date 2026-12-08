@@ -63,3 +63,14 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: redpanda-connect
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: emqx-pdb
+  namespace: maintai
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: emqx

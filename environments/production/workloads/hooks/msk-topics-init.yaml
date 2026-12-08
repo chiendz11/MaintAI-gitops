@@ -1,0 +1,103 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: msk-topics-init
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      name: msk-topics-init
+      labels:
+        app.kubernetes.io/name: msk-topics-init
+        app.kubernetes.io/part-of: maintai
+    spec:
+      serviceAccountName: redpanda-connect
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: init-topics
+        image: apache/kafka:4.0.0@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -ec
+        - |
+          export LOG_DIR=/tmp/kafka-logs
+          mkdir -p "$LOG_DIR"
+          umask 077
+          cat > /tmp/client.properties <<EOF
+          security.protocol=SASL_SSL
+          sasl.mechanism=SCRAM-SHA-512
+          sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_SASL_USERNAME}" password="${KAFKA_SASL_PASSWORD}";
+          EOF
+
+          for topic in sensor.readings sensor.rejected inference.results alert.signals; do
+            /opt/kafka/bin/kafka-topics.sh \
+              --bootstrap-server "$KAFKA_BROKERS" \
+              --command-config /tmp/client.properties \
+              --create --if-not-exists \
+              --topic "$topic" \
+              --partitions 12 \
+              --replication-factor 3 \
+              --config min.insync.replicas=2 \
+              --config retention.ms=604800000 \
+              --config max.message.bytes=1048576
+
+            /opt/kafka/bin/kafka-configs.sh \
+              --bootstrap-server "$KAFKA_BROKERS" \
+              --command-config /tmp/client.properties \
+              --alter --entity-type topics --entity-name "$topic" \
+              --add-config min.insync.replicas=2,retention.ms=604800000,max.message.bytes=1048576
+
+            /opt/kafka/bin/kafka-topics.sh \
+              --bootstrap-server "$KAFKA_BROKERS" \
+              --command-config /tmp/client.properties \
+              --describe --topic "$topic" | grep -q 'PartitionCount:[[:space:]]*12'
+          done
+        env:
+        - name: KAFKA_BROKERS
+          valueFrom:
+            configMapKeyRef:
+              name: redpanda-connect-config
+              key: KAFKA_BROKERS
+        - name: KAFKA_SASL_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: msk-scram-ingestion
+              key: username
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: msk-scram-ingestion
+              key: password
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
