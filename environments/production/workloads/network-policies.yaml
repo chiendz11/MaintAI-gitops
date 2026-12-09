@@ -3,6 +3,8 @@ kind: NetworkPolicy
 metadata:
   name: default-deny-all
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector: {}
   policyTypes:
@@ -14,6 +16,8 @@ kind: NetworkPolicy
 metadata:
   name: allow-system-dns
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector: {}
   policyTypes:
@@ -37,6 +41,8 @@ kind: NetworkPolicy
 metadata:
   name: allow-intra-namespace
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector: {}
   policyTypes:
@@ -54,6 +60,8 @@ kind: NetworkPolicy
 metadata:
   name: allow-alb-edge-ingress
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector:
     matchExpressions:
@@ -85,6 +93,8 @@ kind: NetworkPolicy
 metadata:
   name: allow-to-emqx
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector:
     matchLabels:
@@ -130,6 +140,8 @@ kind: NetworkPolicy
 metadata:
   name: allow-aws-and-https-egress
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector: {}
   policyTypes:
@@ -143,12 +155,20 @@ spec:
       port: 443
     - protocol: TCP
       port: 5432
+  - to:
+    - ipBlock:
+        cidr: 169.254.170.23/32
+    ports:
+    - protocol: TCP
+      port: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-business-to-redis-egress
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
 spec:
   podSelector:
     matchExpressions:
