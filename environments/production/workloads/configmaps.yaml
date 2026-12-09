@@ -41,10 +41,11 @@ data:
   BUSINESS_ALERT_NOTIFY_CHANNEL: maintai_business_alert_v1
   BUSINESS_PROCESSING_READ_URL: https://processing.REPLACE_WITH_DOMAIN
   BUSINESS_REDIS_URL: rediss://REPLACE_WITH_REDIS_ENDPOINT:6379/0
-  KAFKA_BOOTSTRAP_SERVERS: REPLACE_WITH_MSK_BOOTSTRAP_BROKERS
+  KAFKA_BOOTSTRAP_SERVERS: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
   KAFKA_SECURITY_PROTOCOL: SASL_SSL
   KAFKA_SASL_MECHANISM: SCRAM-SHA-512
-  KAFKA_GROUP_PREFIX: prod-
+  KAFKA_SSL_CA_LOCATION: /certs/kafka/ca.crt
+  KAFKA_GROUP_PREFIX: ''
   KAFKA_COMMIT_BATCH_SIZE: '16'
   KAFKA_COMMIT_MAX_WAIT_MS: '50'
 ---
@@ -96,8 +97,9 @@ data:
   MQTT_URL: ssl://emqx-nlb.maintai.svc.cluster.local:8883
   MQTT_TOPIC_FILTER: maintai/v1/site/+/machines/+/telemetry
   KAFKA_TLS_ENABLED: 'true'
+  KAFKA_TLS_CA_FILE: /certs/kafka/ca.crt
   KAFKA_SASL_MECHANISM: SCRAM-SHA-512
-  KAFKA_BROKERS: REPLACE_WITH_MSK_BOOTSTRAP_BROKERS
+  KAFKA_BROKERS: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
   KAFKA_TOPIC_READINGS: sensor.readings
   KAFKA_TOPIC_REJECTED: sensor.rejected
 ---
@@ -154,3 +156,42 @@ data:
   PROCESSING_ML_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_ML_CLIENT_ID
   PROCESSING_ML_OAUTH_SCOPE: https://api.REPLACE_WITH_DOMAIN/ml:predict
   PROCESSING_ML_OAUTH_SECRET_FILE: /credentials/ml/client_secret
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: maintai
+data:
+  runtime-config.json: '{"apiBaseUrl": "/api/v1", "auth": {"mode": "bff"}, "freshMs": 2000, "mode": "live", "staleMs": 5000}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: business-bff-config
+  namespace: maintai
+data:
+  BFF_HOST: 0.0.0.0
+  BFF_PORT: '8085'
+  BFF_PUBLIC_ORIGIN: https://app.REPLACE_WITH_DOMAIN
+  BFF_UPSTREAM_URL: http://business-api:8003
+  BFF_UPSTREAM_PREFIX: /api
+  BFF_OIDC_ISSUER: https://cognito-idp.REPLACE_WITH_REGION.amazonaws.com/REPLACE_WITH_COGNITO_POOL_ID
+  BFF_OIDC_AUTHORIZATION_ENDPOINT: REPLACE_WITH_COGNITO_AUTHORIZE_URL
+  BFF_OIDC_TOKEN_ENDPOINT: REPLACE_WITH_COGNITO_TOKEN_URL
+  BFF_OIDC_JWKS_URL: https://cognito-idp.REPLACE_WITH_REGION.amazonaws.com/REPLACE_WITH_COGNITO_POOL_ID/.well-known/jwks.json
+  BFF_OIDC_END_SESSION_ENDPOINT: REPLACE_WITH_COGNITO_LOGOUT_URL
+  BFF_OIDC_LOGOUT_MODE: cognito
+  BFF_OIDC_CLIENT_ID: REPLACE_WITH_BUSINESS_UI_CLIENT_ID
+  BFF_OIDC_CLIENT_SECRET_FILE: /credentials/bff/client_secret
+  BFF_OIDC_SCOPE: openid profile email
+  BFF_ROLES_CLAIM: cognito:groups
+  BFF_MANAGE_ROLES: TECHNICIAN,ADMIN
+  BFF_POST_LOGIN_PATH: /machines
+  BFF_POST_LOGOUT_PATH: /machines
+  BFF_COOKIE_NAME: maintai_business_session
+  BFF_SESSION_IDLE_SECONDS: '28800'
+  BFF_SESSION_MAX_AGE_SECONDS: '43200'
+  BFF_REFRESH_SKEW_SECONDS: '60'
+  BFF_REDIS_URL: rediss://REPLACE_WITH_REDIS_ENDPOINT:6379/0
+  BFF_REDIS_NAMESPACE: business

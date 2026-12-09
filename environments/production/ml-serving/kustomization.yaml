@@ -25,10 +25,10 @@ configMapGenerator:
   - UVICORN_WORKERS=1
 images:
 - name: registry.invalid/maintai-local/ml-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-ml-service
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai/automation
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-automation
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/automation
   newTag: REPLACE_WITH_RELEASE_TAG
 replacements:
 - source:

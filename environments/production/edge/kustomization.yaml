@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
 - ../params
 - app.yaml
-- simulator.yaml
 replacements:
 - source:
     kind: ConfigMap
@@ -15,11 +14,16 @@ replacements:
       name: maintai-app
     fieldPaths:
     - metadata.annotations.[alb.ingress.kubernetes.io/certificate-arn]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.WAF_ACL_ARN
+  targets:
   - select:
       kind: Ingress
-      name: maintai-simulator
+      name: maintai-app
     fieldPaths:
-    - metadata.annotations.[alb.ingress.kubernetes.io/certificate-arn]
+    - metadata.annotations.[alb.ingress.kubernetes.io/wafv2-acl-arn]
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -31,24 +35,3 @@ replacements:
     fieldPaths:
     - metadata.annotations.[external-dns.alpha.kubernetes.io/hostname]
     - spec.rules.0.host
-- source:
-    kind: ConfigMap
-    name: maintai-production-params
-    fieldPath: data.SIMULATOR_HOST
-  targets:
-  - select:
-      kind: Ingress
-      name: maintai-simulator
-    fieldPaths:
-    - metadata.annotations.[external-dns.alpha.kubernetes.io/hostname]
-    - spec.rules.0.host
-- source:
-    kind: ConfigMap
-    name: maintai-production-params
-    fieldPath: data.OPERATOR_CIDRS
-  targets:
-  - select:
-      kind: Ingress
-      name: maintai-simulator
-    fieldPaths:
-    - metadata.annotations.[alb.ingress.kubernetes.io/inbound-cidrs]

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: business-bff
+  labels:
+    app.kubernetes.io/name: business-bff
+    app.kubernetes.io/part-of: maintai-local
+spec:
+  selector:
+    app.kubernetes.io/name: business-bff
+  ports:
+  - name: http
+    port: 8085
+    targetPort: 8085

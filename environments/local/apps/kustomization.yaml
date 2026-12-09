@@ -111,10 +111,35 @@ configMapGenerator:
       - PRODUCER_GIT_SHA=4fa2c87b6604cda9c085cfee217a6c1405863627
   - name: frontend-config
     literals:
-      - 'runtime-config.json={"apiBaseUrl": "/api/v1", "auth": {"audience": "maintai-business-local",
-        "authority": "https://auth.maintai.localhost/realms/maintai", "clientId": "maintai-business-ui",
-        "rolesClaim": "roles", "scope": "openid profile"}, "freshMs": 2000, "mode": "live",
-        "staleMs": 5000}'
+      - 'runtime-config.json={"apiBaseUrl": "/api/v1", "auth": {"mode": "bff"}, "freshMs": 2000, "mode": "live", "staleMs": 5000}'
+  - name: business-bff-config
+    literals:
+      - BFF_HOST=0.0.0.0
+      - BFF_PORT=8085
+      - BFF_PUBLIC_ORIGIN=https://app.maintai.localhost
+      - BFF_TRUSTED_ORIGINS=https://app.maintai.localhost,https://app.maintai.local
+      - BFF_UPSTREAM_URL=http://business-api:8003
+      - BFF_UPSTREAM_PREFIX=/api
+      - BFF_OIDC_ISSUER=https://auth.maintai.localhost/realms/maintai
+      - BFF_OIDC_AUTHORIZATION_ENDPOINT=https://auth.maintai.localhost/realms/maintai/protocol/openid-connect/auth
+      - BFF_OIDC_TOKEN_ENDPOINT=http://keycloak:8080/realms/maintai/protocol/openid-connect/token
+      - BFF_OIDC_JWKS_URL=http://keycloak:8080/realms/maintai/protocol/openid-connect/certs
+      - BFF_OIDC_END_SESSION_ENDPOINT=https://auth.maintai.localhost/realms/maintai/protocol/openid-connect/logout
+      - BFF_OIDC_LOGOUT_MODE=oidc
+      - BFF_OIDC_CLIENT_ID=maintai-business-ui
+      - BFF_OIDC_CLIENT_SECRET_FILE=/credentials/bff/client_secret
+      - BFF_OIDC_SCOPE=openid profile
+      - BFF_OIDC_AUDIENCE=maintai-business-local
+      - BFF_ROLES_CLAIM=roles
+      - BFF_MANAGE_ROLES=TECHNICIAN,ADMIN
+      - BFF_POST_LOGIN_PATH=/machines
+      - BFF_POST_LOGOUT_PATH=/machines
+      - BFF_COOKIE_NAME=maintai_business_session
+      - BFF_SESSION_IDLE_SECONDS=3600
+      - BFF_SESSION_MAX_AGE_SECONDS=43200
+      - BFF_REFRESH_SKEW_SECONDS=60
+      - BFF_REDIS_URL=redis://redis:6379/0
+      - BFF_REDIS_NAMESPACE=business
   - name: ml-service-config
     literals:
       - AWS_DEFAULT_REGION=us-east-1
@@ -287,12 +312,38 @@ configMapGenerator:
       - SSL_CERT_FILE=/tls/ca.crt
   - name: simulator-ui-config
     literals:
-      - 'runtime-config.json={"apiBaseUrl": "", "auth": {"audience": "simulator-control",
-        "authority": "https://auth.maintai.localhost/realms/maintai", "clientId": "maintai-simulator-ui",
-        "mode": "oidc", "scope": "openid profile simulator:control"}, "links": {"business":
+      - 'runtime-config.json={"apiBaseUrl": "", "auth": {"mode": "bff"}, "links": {"business":
         "https://app.maintai.localhost", "grafana": "https://grafana.maintai.localhost", "mlflow": "https://mlflow.maintai.localhost"},
         "mode": "live", "pollIntervalMs": 5000, "requestTimeoutMs": 8000, "staleAfterMs":
         20000}'
+  - name: simulator-bff-config
+    literals:
+      - BFF_HOST=0.0.0.0
+      - BFF_PORT=8086
+      - BFF_PUBLIC_ORIGIN=https://simulator.maintai.localhost
+      - BFF_TRUSTED_ORIGINS=https://simulator.maintai.localhost,https://simulator.maintai.local
+      - BFF_UPSTREAM_URL=http://sensor:8005
+      - BFF_UPSTREAM_PREFIX=/api/v1/simulator
+      - BFF_OIDC_ISSUER=https://auth.maintai.localhost/realms/maintai
+      - BFF_OIDC_AUTHORIZATION_ENDPOINT=https://auth.maintai.localhost/realms/maintai/protocol/openid-connect/auth
+      - BFF_OIDC_TOKEN_ENDPOINT=http://keycloak:8080/realms/maintai/protocol/openid-connect/token
+      - BFF_OIDC_JWKS_URL=http://keycloak:8080/realms/maintai/protocol/openid-connect/certs
+      - BFF_OIDC_END_SESSION_ENDPOINT=https://auth.maintai.localhost/realms/maintai/protocol/openid-connect/logout
+      - BFF_OIDC_LOGOUT_MODE=oidc
+      - BFF_OIDC_CLIENT_ID=maintai-simulator-ui
+      - BFF_OIDC_CLIENT_SECRET_FILE=/credentials/bff/client_secret
+      - BFF_OIDC_SCOPE=openid profile simulator:control
+      - BFF_OIDC_AUDIENCE=simulator-control
+      - BFF_ROLES_CLAIM=roles
+      - BFF_MANAGE_ROLES=SIMULATOR_OPERATOR,ADMIN
+      - BFF_POST_LOGIN_PATH=/
+      - BFF_POST_LOGOUT_PATH=/
+      - BFF_COOKIE_NAME=maintai_simulator_session
+      - BFF_SESSION_IDLE_SECONDS=3600
+      - BFF_SESSION_MAX_AGE_SECONDS=43200
+      - BFF_REFRESH_SKEW_SECONDS=60
+      - BFF_REDIS_URL=redis://redis:6379/0
+      - BFF_REDIS_NAMESPACE=simulator
   - name: storage-consumer-config
     literals:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092

@@ -5,6 +5,7 @@ resources:
 - ../params
 - ../../../base
 - emqx.yaml
+- emqx-certs.yaml
 - external-secrets.yaml
 - service-accounts.yaml
 - configmaps.yaml
@@ -29,51 +30,82 @@ configMapGenerator:
   - BUSINESS_KAFKA_USERNAME=maintai-business
 images:
 - name: registry.invalid/maintai-local/business-api
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-business-api
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/business-api
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/business-consumer
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-business-consumer
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/business-consumer
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/frontend
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-frontend
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/frontend
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/drift-worker
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-drift-worker
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/drift-worker
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/ml-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-ml-service
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/ml-service-shadow
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-ml-service
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai/automation
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-automation
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/automation
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/processing-outbox-relay
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-processing-outbox-relay
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-outbox-relay
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/processing-read-api
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-processing-read-api
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-read-api
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/processing-worker
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-processing-worker
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-worker
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/rag-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-rag-service
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/rag-service
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/ingestion-connect
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-ingestion-connect
-  newTag: REPLACE_WITH_RELEASE_TAG
-- name: registry.invalid/maintai-local/sensor
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-sensor
-  newTag: REPLACE_WITH_RELEASE_TAG
-- name: registry.invalid/maintai-local/simulator-ui
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-simulator-ui
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ingestion-connect
   newTag: REPLACE_WITH_RELEASE_TAG
 - name: registry.invalid/maintai-local/storage-consumer
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-storage-consumer
+  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/storage-consumer
   newTag: REPLACE_WITH_RELEASE_TAG
 patches:
+# Externalize Edge Simulator (`sensor`, `simulator-ui`, `simulator-bff`) outside production EKS.
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: sensor
+    $patch: delete
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: sensor
+    $patch: delete
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: simulator-ui
+    $patch: delete
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: simulator-ui
+    $patch: delete
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: simulator-bff
+    $patch: delete
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: simulator-bff
+    $patch: delete
 # Keep production workloads disabled until ECR digests, ConfigMaps, Secrets, and DB migrations are reviewed.
 # EMQX authenticates MQTT clients with role-specific certificates on 8883.
 - target:
@@ -97,6 +129,17 @@ patches:
             name: business-redis
 - target:
     kind: Deployment
+    name: business-bff
+  patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/envFrom
+      value:
+        - configMapRef:
+            name: business-bff-config
+        - secretRef:
+            name: business-redis
+- target:
+    kind: Deployment
     name: business-consumer
   patch: |-
     - op: replace
@@ -108,8 +151,6 @@ patches:
             name: business-database
         - secretRef:
             name: business-redis
-        - secretRef:
-            name: msk-scram-business
 - target:
     kind: Deployment
     name: business-worker
@@ -132,8 +173,6 @@ patches:
       value:
         - configMapRef:
             name: redpanda-connect-config
-        - secretRef:
-            name: msk-scram-ingestion
 - target:
     kind: Deployment
     name: ml-service
@@ -423,6 +462,11 @@ replacements:
       name: rag-service-config
     fieldPaths:
     - data.RAG_OIDC_ISSUER
+  - select:
+      kind: ConfigMap
+      name: business-bff-config
+    fieldPaths:
+    - data.BFF_OIDC_ISSUER
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -438,6 +482,11 @@ replacements:
       name: rag-service-config
     fieldPaths:
     - data.RAG_OIDC_JWKS_URL
+  - select:
+      kind: ConfigMap
+      name: business-bff-config
+    fieldPaths:
+    - data.BFF_OIDC_JWKS_URL
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -448,31 +497,51 @@ replacements:
       name: business-api-config
     fieldPaths:
     - data.BUSINESS_OIDC_AUDIENCE
+  - select:
+      kind: ConfigMap
+      name: business-bff-config
+    fieldPaths:
+    - data.BFF_OIDC_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
-    fieldPath: data.MSK_BOOTSTRAP_BROKERS
+    fieldPath: data.COGNITO_TOKEN_URL
   targets:
   - select:
       kind: ConfigMap
-      name: business-consumer-config
+      name: business-bff-config
     fieldPaths:
-    - data.KAFKA_BOOTSTRAP_SERVERS
+    - data.BFF_OIDC_TOKEN_ENDPOINT
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_AUTHORIZE_URL
+  targets:
   - select:
       kind: ConfigMap
-      name: redpanda-connect-config
+      name: business-bff-config
     fieldPaths:
-    - data.KAFKA_BROKERS
+    - data.BFF_OIDC_AUTHORIZATION_ENDPOINT
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_LOGOUT_URL
+  targets:
   - select:
-      kind: ScaledObject
-      name: processing-worker-scaledobject
+      kind: ConfigMap
+      name: business-bff-config
     fieldPaths:
-    - spec.triggers.0.metadata.bootstrapServers
+    - data.BFF_OIDC_END_SESSION_ENDPOINT
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.APP_ORIGIN
+  targets:
   - select:
-      kind: ScaledObject
-      name: business-consumer-scaledobject
+      kind: ConfigMap
+      name: business-bff-config
     fieldPaths:
-    - spec.triggers.0.metadata.bootstrapServers
+    - data.BFF_PUBLIC_ORIGIN
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -493,3 +562,28 @@ replacements:
       name: business-worker-config
     fieldPaths:
     - data.BUSINESS_REDIS_URL
+  - select:
+      kind: ConfigMap
+      name: business-bff-config
+    fieldPaths:
+    - data.BFF_REDIS_URL
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.EMQX_NLB_SECURITY_GROUP_ID
+  targets:
+  - select:
+      kind: Service
+      name: emqx-nlb
+    fieldPaths:
+    - metadata.annotations.[service.beta.kubernetes.io/aws-load-balancer-security-groups]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.MQTT_HOST
+  targets:
+  - select:
+      kind: Certificate
+      name: emqx-server-tls
+    fieldPaths:
+    - spec.dnsNames.0

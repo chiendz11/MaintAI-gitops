@@ -1,0 +1,61 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: maintai-mqtt-ca
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-30'
+spec:
+  ca:
+    secretName: mqtt-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: emqx-server-tls
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-25'
+spec:
+  secretName: mqtt-tls
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+  - server auth
+  - digital signature
+  - key encipherment
+  dnsNames:
+  - mqtt.REPLACE_WITH_DOMAIN
+  - emqx-nlb.maintai.svc.cluster.local
+  - emqx-headless.maintai.svc.cluster.local
+  issuerRef:
+    name: maintai-mqtt-ca
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: connect-mqtt-client-tls
+  namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: '-25'
+spec:
+  secretName: connect-mqtt-client-tls
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  commonName: maintai-ingestion-connect
+  usages:
+  - client auth
+  - digital signature
+  - key encipherment
+  issuerRef:
+    name: maintai-mqtt-ca
+    kind: Issuer

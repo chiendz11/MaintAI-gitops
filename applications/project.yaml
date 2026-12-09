@@ -12,8 +12,11 @@ spec:
   - https://charts.external-secrets.io
   - https://kubernetes-sigs.github.io/external-dns/
   - https://prometheus-community.github.io/helm-charts
-  - https://strimzi.io/charts/
   - https://kedacore.github.io/charts
+  - https://charts.jetstack.io
+  - https://kubernetes.github.io/autoscaler
+  - https://open-telemetry.github.io/opentelemetry-helm-charts
+  - https://strimzi.io/charts/
   destinations:
   - server: https://kubernetes.default.svc
     namespace: maintai
@@ -28,9 +31,11 @@ spec:
   - server: https://kubernetes.default.svc
     namespace: external-dns
   - server: https://kubernetes.default.svc
-    namespace: strimzi
+    namespace: cert-manager
   - server: https://kubernetes.default.svc
     namespace: keda
+  - server: https://kubernetes.default.svc
+    namespace: strimzi
   - server: https://kubernetes.default.svc
     namespace: kube-system
   - server: https://kubernetes.default.svc
@@ -58,3 +63,5 @@ spec:
     kind: RuntimeClass
   - group: apiregistration.k8s.io
     kind: APIService
+  - group: cert-manager.io
+    kind: ClusterIssuer
