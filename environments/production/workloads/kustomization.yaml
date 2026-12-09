@@ -58,7 +58,7 @@ images:
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-worker
   newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-worker
-  newTag: v1.4.0
+  newTag: v1.4.1
 - name: registry.invalid/maintai-local/rag-service
   newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/rag-service
   newTag: v1.4.0
