@@ -1,4 +1,4 @@
-# Production KEDA Kafka lag autoscaling using Amazon MSK SCRAM-SHA-512 + TLS.
+# Production KEDA Kafka lag autoscaling using Strimzi SCRAM-SHA-512 + TLS.
 # Paused at 0 replicas until production ECR digests, Secrets, and DB migrations are reviewed.
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
@@ -13,13 +13,16 @@ spec:
   - parameter: tls
     name: keda-kafka-auth-config
     key: KAFKA_TLS
-  secretTargetRef:
   - parameter: username
-    name: msk-scram-processing
-    key: username
+    name: keda-kafka-auth-config
+    key: PROCESSING_KAFKA_USERNAME
+  secretTargetRef:
   - parameter: password
-    name: msk-scram-processing
+    name: maintai-processing
     key: password
+  - parameter: ca
+    name: maintai-kafka-cluster-ca-cert
+    key: ca.crt
 ---
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
@@ -34,13 +37,16 @@ spec:
   - parameter: tls
     name: keda-kafka-auth-config
     key: KAFKA_TLS
-  secretTargetRef:
   - parameter: username
-    name: msk-scram-business
-    key: username
+    name: keda-kafka-auth-config
+    key: BUSINESS_KAFKA_USERNAME
+  secretTargetRef:
   - parameter: password
-    name: msk-scram-business
+    name: maintai-business
     key: password
+  - parameter: ca
+    name: maintai-kafka-cluster-ca-cert
+    key: ca.crt
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
@@ -81,7 +87,7 @@ spec:
   triggers:
   - type: kafka
     metadata:
-      bootstrapServers: REPLACE_WITH_MSK_BOOTSTRAP_BROKERS
+      bootstrapServers: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
       consumerGroup: processing-v1
       topic: sensor.readings
       lagThreshold: '50'
@@ -133,7 +139,7 @@ spec:
   triggers:
   - type: kafka
     metadata:
-      bootstrapServers: REPLACE_WITH_MSK_BOOTSTRAP_BROKERS
+      bootstrapServers: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
       consumerGroup: business-prediction-v1
       topic: inference.results
       lagThreshold: '50'

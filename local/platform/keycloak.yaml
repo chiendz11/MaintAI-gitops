@@ -119,6 +119,16 @@ spec:
             secretKeyRef:
               name: local-oidc-business-worker
               key: client_secret
+        - name: BUSINESS_UI_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: local-oidc-business-ui
+              key: client_secret
+        - name: SIMULATOR_UI_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: local-oidc-simulator-ui
+              key: client_secret
         ports:
         - containerPort: 8080
         - containerPort: 8443

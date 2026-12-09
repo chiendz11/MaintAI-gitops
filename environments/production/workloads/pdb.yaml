@@ -74,3 +74,14 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: emqx
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: business-bff-pdb
+  namespace: maintai
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: business-bff

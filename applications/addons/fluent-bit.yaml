@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: maintai-fluent-bit
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: '-30'
+spec:
+  project: maintai-production
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-for-fluent-bit
+    targetRevision: 0.1.35
+    helm:
+      releaseName: aws-for-fluent-bit
+      valuesObject:
+        serviceAccount:
+          create: true
+          name: aws-for-fluent-bit
+        cloudWatchLogs:
+          enabled: true
+          region: REPLACE_WITH_REGION
+          logGroupName: /aws/eks/REPLACE_WITH_CLUSTER_NAME/containers
+          logGroupTemplate: /aws/eks/REPLACE_WITH_CLUSTER_NAME/containers/$kubernetes['namespace_name']
+          logRetentionDays: 30
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    syncOptions:
+    - ServerSideApply=true
+    retry:
+      limit: 5

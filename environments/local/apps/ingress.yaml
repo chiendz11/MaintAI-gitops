@@ -39,13 +39,20 @@ spec:
   - host: app.maintai.localhost
     http:
       paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: business-bff
+            port:
+              number: 8085
       - path: /api
         pathType: Prefix
         backend:
           service:
-            name: business-api
+            name: business-bff
             port:
-              number: 8003
+              number: 8085
       - path: /
         pathType: Prefix
         backend:
@@ -56,13 +63,20 @@ spec:
   - host: app.maintai.local
     http:
       paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: business-bff
+            port:
+              number: 8085
       - path: /api
         pathType: Prefix
         backend:
           service:
-            name: business-api
+            name: business-bff
             port:
-              number: 8003
+              number: 8085
       - path: /
         pathType: Prefix
         backend:
@@ -73,13 +87,20 @@ spec:
   - host: simulator.maintai.localhost
     http:
       paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: simulator-bff
+            port:
+              number: 8086
       - path: /api
         pathType: Prefix
         backend:
           service:
-            name: sensor
+            name: simulator-bff
             port:
-              number: 8005
+              number: 8086
       - path: /
         pathType: Prefix
         backend:
@@ -90,13 +111,20 @@ spec:
   - host: simulator.maintai.local
     http:
       paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: simulator-bff
+            port:
+              number: 8086
       - path: /api
         pathType: Prefix
         backend:
           service:
-            name: sensor
+            name: simulator-bff
             port:
-              number: 8005
+              number: 8086
       - path: /
         pathType: Prefix
         backend:

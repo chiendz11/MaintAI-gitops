@@ -14,6 +14,8 @@
   "registrationAllowed": false,
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 3600,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
   "roles": {
     "realm": [
       {
@@ -74,7 +76,8 @@
       "clientId": "maintai-business-ui",
       "enabled": true,
       "protocol": "openid-connect",
-      "publicClient": true,
+      "publicClient": false,
+      "secret": "${BUSINESS_UI_CLIENT_SECRET}",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
@@ -139,7 +142,8 @@
       "clientId": "maintai-simulator-ui",
       "enabled": true,
       "protocol": "openid-connect",
-      "publicClient": true,
+      "publicClient": false,
+      "secret": "${SIMULATOR_UI_CLIENT_SECRET}",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,

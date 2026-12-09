@@ -7,5 +7,6 @@ resources:
 - monitoring.yaml
 - external-secrets.yaml
 - external-dns.yaml
-- strimzi.yaml
+- cert-manager.yaml
 - keda.yaml
+- strimzi.yaml

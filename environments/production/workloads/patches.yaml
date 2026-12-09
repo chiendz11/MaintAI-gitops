@@ -43,10 +43,28 @@ spec:
   template:
     spec:
       serviceAccountName: business-consumer
+      containers:
+      - name: business-consumer
+        env:
+        - name: KAFKA_SASL_USERNAME
+          value: maintai-business
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: maintai-business
+              key: password
+        volumeMounts:
+        - name: kafka-ca
+          mountPath: /certs/kafka
+          readOnly: true
       volumes:
       - name: tokens
         secret:
           secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: maintai-kafka-cluster-ca-cert
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -83,15 +101,6 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: redpanda-connect
-spec:
-  template:
-    spec:
-      serviceAccountName: redpanda-connect
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: ml-service
 spec:
   template:
@@ -108,10 +117,36 @@ metadata:
 spec:
   template:
     spec:
+      containers:
+      - name: processing-outbox-relay
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
+        - name: KAFKA_SECURITY_PROTOCOL
+          value: SASL_SSL
+        - name: KAFKA_SASL_MECHANISM
+          value: SCRAM-SHA-512
+        - name: KAFKA_SSL_CA_LOCATION
+          value: /certs/kafka/ca.crt
+        - name: KAFKA_SASL_USERNAME
+          value: maintai-outbox
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: maintai-outbox
+              key: password
+        volumeMounts:
+        - name: kafka-ca
+          mountPath: /certs/kafka
+          readOnly: true
       volumes:
       - name: tokens
         secret:
           secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: maintai-kafka-cluster-ca-cert
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -141,9 +176,30 @@ spec:
       initContainers: null
       containers:
       - name: processing-worker
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
+        - name: KAFKA_SECURITY_PROTOCOL
+          value: SASL_SSL
+        - name: KAFKA_SASL_MECHANISM
+          value: SCRAM-SHA-512
+        - name: KAFKA_SSL_CA_LOCATION
+          value: /certs/kafka/ca.crt
+        - name: KAFKA_GROUP_PREFIX
+          value: ''
+        - name: KAFKA_SASL_USERNAME
+          value: maintai-processing
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: maintai-processing
+              key: password
         volumeMounts:
         - name: oidc-ml
           mountPath: /credentials/ml
+          readOnly: true
+        - name: kafka-ca
+          mountPath: /certs/kafka
           readOnly: true
       volumes:
       - name: tokens
@@ -157,6 +213,10 @@ spec:
       - name: oidc-ml
         secret:
           secretName: cognito-processing-ml
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: maintai-kafka-cluster-ca-cert
           defaultMode: 288
       - name: fixtures
         hostPath: null
@@ -192,71 +252,42 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: sensor
-spec:
-  template:
-    spec:
-      initContainers: null
-      containers:
-      - name: sensor
-        env:
-        - name: SIM_TRANSPORT_MODE
-          value: mqtt
-        - name: SIM_MQTT_HOST
-          value: emqx-nlb.maintai.svc.cluster.local
-        - name: SIM_MQTT_PORT
-          value: "8883"
-        - name: SIM_MQTT_TLS_ENABLED
-          value: "true"
-        - name: SIM_MQTT_PUBLISH_STATUS
-          value: "false"
-        - name: SIM_MQTT_CA_CERTS
-          value: /certs/mqtt/ca.crt
-        - name: SIM_MQTT_CERTFILE
-          value: /certs/mqtt/tls.crt
-        - name: SIM_MQTT_KEYFILE
-          value: /certs/mqtt/tls.key
-        - name: SIM_MQTT_TOPIC_PREFIX
-          value: maintai/v1/site/production/machines
-        volumeMounts:
-        - name: mqtt-tls
-          mountPath: /certs/mqtt
-          readOnly: true
-      volumes:
-      - name: tls
-        secret:
-          secretName: aws-rds-ca
-          defaultMode: 288
-      - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
-      - name: datasets
-        hostPath: null
-        emptyDir: {}
-      - name: sensor-client
-        secret:
-          secretName: REPLACE_WITH_OIDC_SENSOR_SECRET
-          defaultMode: 288
-      - name: mqtt-tls
-        secret:
-          secretName: sensor-mqtt-client-tls
-          defaultMode: 288
-      - name: state
-        persistentVolumeClaim: null
-        emptyDir: {}
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
   name: storage-consumer
 spec:
   template:
     spec:
+      containers:
+      - name: storage-consumer
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: maintai-kafka-kafka-bootstrap.maintai.svc.cluster.local:9093
+        - name: KAFKA_SECURITY_PROTOCOL
+          value: SASL_SSL
+        - name: KAFKA_SASL_MECHANISM
+          value: SCRAM-SHA-512
+        - name: KAFKA_SSL_CA_LOCATION
+          value: /certs/kafka/ca.crt
+        - name: KAFKA_GROUP_PREFIX
+          value: ''
+        - name: KAFKA_SASL_USERNAME
+          value: maintai-storage
+        - name: KAFKA_SASL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: maintai-storage
+              key: password
+        volumeMounts:
+        - name: kafka-ca
+          mountPath: /certs/kafka
+          readOnly: true
       volumes:
       - name: tokens
         secret:
           secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: maintai-kafka-cluster-ca-cert
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -266,21 +297,41 @@ metadata:
 spec:
   template:
     spec:
+      serviceAccountName: redpanda-connect
       containers:
       - name: redpanda-connect
         env:
         - name: KAFKA_SASL_USERNAME
-          valueFrom:
-            secretKeyRef:
-              name: msk-scram-ingestion
-              key: username
+          value: maintai-ingestion
         - name: KAFKA_SASL_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: msk-scram-ingestion
+              name: maintai-ingestion
               key: password
+        volumeMounts:
+        - name: kafka-ca
+          mountPath: /certs/kafka
+          readOnly: true
       volumes:
       - name: mqtt-client
         secret:
           secretName: connect-mqtt-client-tls
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: maintai-kafka-cluster-ca-cert
+          defaultMode: 288
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-bff
+spec:
+  template:
+    spec:
+      serviceAccountName: business-bff
+      volumes:
+      - name: bff-oidc
+        secret:
+          secretName: oidc-business-bff
           defaultMode: 288

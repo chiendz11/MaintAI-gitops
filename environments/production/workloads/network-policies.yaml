@@ -61,9 +61,8 @@ spec:
       operator: In
       values:
       - business-api
+      - business-bff
       - frontend
-      - sensor
-      - simulator-ui
   policyTypes:
   - Ingress
   ingress:
@@ -71,9 +70,9 @@ spec:
     - protocol: TCP
       port: 8003
     - protocol: TCP
-      port: 8005
-    - protocol: TCP
       port: 8080
+    - protocol: TCP
+      port: 8085
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -93,7 +92,6 @@ spec:
         - key: app.kubernetes.io/name
           operator: In
           values:
-          - sensor
           - redpanda-connect
     ports:
     - protocol: TCP
@@ -139,12 +137,6 @@ spec:
       port: 443
     - protocol: TCP
       port: 5432
-    - protocol: TCP
-      port: 9092
-    - protocol: TCP
-      port: 9096
-    - protocol: TCP
-      port: 9098
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -158,6 +150,7 @@ spec:
       operator: In
       values:
       - business-api
+      - business-bff
       - business-consumer
       - business-worker
   policyTypes:

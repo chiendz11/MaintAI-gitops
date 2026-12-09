@@ -28,6 +28,9 @@ spec:
       min.insync.replicas: 2
       unclean.leader.election.enable: false
       log.retention.hours: 168
+    template:
+      podDisruptionBudget:
+        maxUnavailable: 1
     metricsConfig:
       type: jmxPrometheusExporter
       valueFrom:

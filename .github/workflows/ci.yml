@@ -49,6 +49,7 @@ jobs:
           environments/production/mlops
           environments/production/training
           environments/production/workloads
+          platform/kafka
           operations/database-bootstrap
         )
         mkdir -p "${RUNNER_TEMP}/rendered"
