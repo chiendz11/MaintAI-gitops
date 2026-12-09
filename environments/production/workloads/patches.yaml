@@ -254,6 +254,37 @@ spec:
   template:
     spec:
       serviceAccountName: rag-service
+      initContainers:
+      - name: prepare-embedding
+        image: registry.invalid/maintai-local/rag-service:NOT_BUILT
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -m
+        - ingestion.prepare_embedding
+        envFrom:
+        - configMapRef:
+            name: rag-service-config
+        - secretRef:
+            name: knowledge-database
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: embedding-cache
+          mountPath: /opt/maintai/model-cache
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
       containers:
       - name: rag-service
         env:
