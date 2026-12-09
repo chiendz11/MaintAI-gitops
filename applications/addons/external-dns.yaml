@@ -18,9 +18,10 @@ spec:
           name: aws
         sources:
         - ingress
+        - service
         policy: upsert-only
         domainFilters:
-        - REPLACE_WITH_DOMAIN
+        - chienqtdemodeploy.app
         txtOwnerId: maintai-v13-production
         serviceAccount:
           create: true
@@ -33,3 +34,6 @@ spec:
     - ServerSideApply=true
     retry:
       limit: 5
+    automated:
+      prune: true
+      selfHeal: true

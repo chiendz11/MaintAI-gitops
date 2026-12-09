@@ -1,5 +1,3 @@
-# Production KEDA Kafka lag autoscaling using Strimzi SCRAM-SHA-512 + TLS.
-# Paused at 0 replicas until production ECR digests, Secrets, and DB migrations are reviewed.
 apiVersion: keda.sh/v1alpha1
 kind: TriggerAuthentication
 metadata:
@@ -53,9 +51,6 @@ kind: ScaledObject
 metadata:
   name: processing-worker-scaledobject
   namespace: maintai
-  annotations:
-    autoscaling.keda.sh/paused: 'true'
-    autoscaling.keda.sh/paused-replicas: '0'
   labels:
     app.kubernetes.io/name: processing-worker
     app.kubernetes.io/part-of: maintai
@@ -105,9 +100,6 @@ kind: ScaledObject
 metadata:
   name: business-consumer-scaledobject
   namespace: maintai
-  annotations:
-    autoscaling.keda.sh/paused: 'true'
-    autoscaling.keda.sh/paused-replicas: '0'
   labels:
     app.kubernetes.io/name: business-consumer
     app.kubernetes.io/part-of: maintai

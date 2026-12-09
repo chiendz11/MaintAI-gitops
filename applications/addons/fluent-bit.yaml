@@ -19,9 +19,9 @@ spec:
           name: aws-for-fluent-bit
         cloudWatchLogs:
           enabled: true
-          region: REPLACE_WITH_REGION
-          logGroupName: /aws/eks/REPLACE_WITH_CLUSTER_NAME/containers
-          logGroupTemplate: /aws/eks/REPLACE_WITH_CLUSTER_NAME/containers/$kubernetes['namespace_name']
+          region: ap-southeast-2
+          logGroupName: /aws/eks/maintai-v13-prod/containers
+          logGroupTemplate: /aws/eks/maintai-v13-prod/containers/$kubernetes['namespace_name']
           logRetentionDays: 30
   destination:
     server: https://kubernetes.default.svc
@@ -31,3 +31,6 @@ spec:
     - ServerSideApply=true
     retry:
       limit: 5
+    automated:
+      prune: true
+      selfHeal: true

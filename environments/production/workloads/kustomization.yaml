@@ -30,221 +30,125 @@ configMapGenerator:
   - BUSINESS_KAFKA_USERNAME=maintai-business
 images:
 - name: registry.invalid/maintai-local/business-api
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/business-api
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-api
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/business-consumer
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/business-consumer
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-consumer
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/frontend
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/frontend
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/frontend
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/drift-worker
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/drift-worker
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/drift-worker
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/ml-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/ml-service-shadow
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
+  newTag: v1.4.0
 - name: registry.invalid/maintai/automation
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/automation
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/automation
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-outbox-relay
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-outbox-relay
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-outbox-relay
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-read-api
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-read-api
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-read-api
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-worker
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/processing-worker
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-worker
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/rag-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/rag-service
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/rag-service
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/ingestion-connect
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ingestion-connect
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ingestion-connect
+  newTag: v1.4.0
 - name: registry.invalid/maintai-local/storage-consumer
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/storage-consumer
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/storage-consumer
+  newTag: v1.4.0
 patches:
-# Externalize Edge Simulator (`sensor`, `simulator-ui`, `simulator-bff`) outside production EKS.
-- patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: sensor
-    $patch: delete
-- patch: |-
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: sensor
-    $patch: delete
-- patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: simulator-ui
-    $patch: delete
-- patch: |-
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: simulator-ui
-    $patch: delete
-- patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: simulator-bff
-    $patch: delete
-- patch: |-
-    apiVersion: v1
-    kind: Service
-    metadata:
-      name: simulator-bff
-    $patch: delete
-# Keep production workloads disabled until ECR digests, ConfigMaps, Secrets, and DB migrations are reviewed.
-# EMQX authenticates MQTT clients with role-specific certificates on 8883.
-- target:
-    kind: Deployment
-  patch: |-
-    - op: replace
-      path: /spec/replicas
-      value: 0
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: sensor\n$patch:\
+    \ delete"
+- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: sensor\n$patch: delete"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-ui\n\
+    $patch: delete"
+- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-ui\n$patch:\
+    \ delete"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-bff\n\
+    $patch: delete"
+- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-bff\n$patch:\
+    \ delete"
 - target:
     kind: Deployment
     name: business-api
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: business-api-config
-        - secretRef:
-            name: business-database
-        - secretRef:
-            name: business-redis
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: business-api-config\n    - secretRef:\n  \
+    \      name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: business-bff
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: business-bff-config
-        - secretRef:
-            name: business-redis
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: business-bff-config\n    - secretRef:\n  \
+    \      name: business-redis"
 - target:
     kind: Deployment
     name: business-consumer
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: business-consumer-config
-        - secretRef:
-            name: business-database
-        - secretRef:
-            name: business-redis
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: business-consumer-config\n    - secretRef:\n\
+    \        name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: business-worker
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: business-worker-config
-        - secretRef:
-            name: business-database
-        - secretRef:
-            name: business-redis
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: business-worker-config\n    - secretRef:\n\
+    \        name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: redpanda-connect
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: redpanda-connect-config
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: redpanda-connect-config"
 - target:
     kind: Deployment
     name: ml-service
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: ml-service-config
-        - configMapRef:
-            name: ml-oidc-config
-        - secretRef:
-            name: ml-api-auth
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: ml-service-config\n    - configMapRef:\n \
+    \       name: ml-oidc-config\n    - secretRef:\n        name: ml-api-auth"
+- target:
+    kind: Deployment
+    name: ml-service
+  patch: "- op: replace\n  path: /spec/template/spec/initContainers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: ml-service-config\n"
 - target:
     kind: Deployment
     name: processing-outbox-relay
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: processing-outbox-relay-config
-        - secretRef:
-            name: processing-database
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: processing-outbox-relay-config\n    - secretRef:\n\
+    \        name: processing-database"
 - target:
     kind: Deployment
     name: processing-read-api
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: processing-read-api-config
-        - secretRef:
-            name: processing-database
-        - secretRef:
-            name: processing-api-auth
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: processing-read-api-config\n    - secretRef:\n\
+    \        name: processing-database\n    - secretRef:\n        name: processing-api-auth"
 - target:
     kind: Deployment
     name: processing-worker
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: processing-worker-config
-        - configMapRef:
-            name: processing-ml-oauth-config
-        - secretRef:
-            name: processing-database
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: processing-worker-config\n    - configMapRef:\n\
+    \        name: processing-ml-oauth-config\n    - secretRef:\n        name: processing-database"
 - target:
     kind: Deployment
     name: rag-service
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: rag-service-config
-        - secretRef:
-            name: knowledge-database
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: rag-service-config\n    - secretRef:\n   \
+    \     name: knowledge-database"
 - target:
     kind: Deployment
     name: storage-consumer
-  patch: |-
-    - op: replace
-      path: /spec/template/spec/containers/0/envFrom
-      value:
-        - configMapRef:
-            name: storage-consumer-config
-        - secretRef:
-            name: REPLACE_WITH_STORAGE_AWS_SECRET
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
+    \    - configMapRef:\n        name: storage-consumer-config\n"
 - path: patches.yaml
 replacements:
 - source:
@@ -255,11 +159,13 @@ replacements:
   - select:
       kind: ConfigMap
       name: ml-oidc-config
-    fieldPaths: [data.ML_OIDC_CLIENT_ID]
+    fieldPaths:
+    - data.ML_OIDC_CLIENT_ID
   - select:
       kind: ConfigMap
       name: processing-ml-oauth-config
-    fieldPaths: [data.PROCESSING_ML_OAUTH_CLIENT_ID]
+    fieldPaths:
+    - data.PROCESSING_ML_OAUTH_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -268,11 +174,13 @@ replacements:
   - select:
       kind: ConfigMap
       name: ml-oidc-config
-    fieldPaths: [data.ML_OIDC_REQUIRED_SCOPE]
+    fieldPaths:
+    - data.ML_OIDC_REQUIRED_SCOPE
   - select:
       kind: ConfigMap
       name: processing-ml-oauth-config
-    fieldPaths: [data.PROCESSING_ML_OAUTH_SCOPE]
+    fieldPaths:
+    - data.PROCESSING_ML_OAUTH_SCOPE
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -281,7 +189,8 @@ replacements:
   - select:
       kind: ConfigMap
       name: ml-oidc-config
-    fieldPaths: [data.ML_OIDC_ISSUER]
+    fieldPaths:
+    - data.ML_OIDC_ISSUER
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -290,7 +199,8 @@ replacements:
   - select:
       kind: ConfigMap
       name: ml-oidc-config
-    fieldPaths: [data.ML_OIDC_JWKS_URL]
+    fieldPaths:
+    - data.ML_OIDC_JWKS_URL
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -299,7 +209,8 @@ replacements:
   - select:
       kind: ConfigMap
       name: processing-ml-oauth-config
-    fieldPaths: [data.PROCESSING_ML_OAUTH_TOKEN_URL]
+    fieldPaths:
+    - data.PROCESSING_ML_OAUTH_TOKEN_URL
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -350,6 +261,11 @@ replacements:
       name: business-worker-config
     fieldPaths:
     - data.BUSINESS_RAG_OAUTH_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: drift-worker-config
+    fieldPaths:
+    - data.DRIFT_OIDC_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -467,6 +383,11 @@ replacements:
       name: business-bff-config
     fieldPaths:
     - data.BFF_OIDC_ISSUER
+  - select:
+      kind: ConfigMap
+      name: processing-read-api-config
+    fieldPaths:
+    - data.PROCESSING_READ_OIDC_ISSUER
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -487,6 +408,11 @@ replacements:
       name: business-bff-config
     fieldPaths:
     - data.BFF_OIDC_JWKS_URL
+  - select:
+      kind: ConfigMap
+      name: processing-read-api-config
+    fieldPaths:
+    - data.PROCESSING_READ_OIDC_JWKS_URL
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -502,6 +428,11 @@ replacements:
       name: business-bff-config
     fieldPaths:
     - data.BFF_OIDC_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: processing-read-api-config
+    fieldPaths:
+    - data.PROCESSING_READ_OIDC_AUDIENCE
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -512,6 +443,26 @@ replacements:
       name: business-bff-config
     fieldPaths:
     - data.BFF_OIDC_TOKEN_ENDPOINT
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_TOKEN_URL
+  - select:
+      kind: ConfigMap
+      name: business-consumer-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_TOKEN_URL
+  - select:
+      kind: ConfigMap
+      name: business-worker-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_TOKEN_URL
+  - select:
+      kind: ConfigMap
+      name: processing-worker-config
+    fieldPaths:
+    - data.BUSINESS_OAUTH_TOKEN_URL
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -587,3 +538,73 @@ replacements:
       name: emqx-server-tls
     fieldPaths:
     - spec.dnsNames.0
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_M2M_PROCESSING_CLIENT_ID
+  targets:
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: business-consumer-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: business-worker-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_CLIENT_ID
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.PROCESSING_OAUTH_SCOPE
+  targets:
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_SCOPE
+  - select:
+      kind: ConfigMap
+      name: business-consumer-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_SCOPE
+  - select:
+      kind: ConfigMap
+      name: business-worker-config
+    fieldPaths:
+    - data.BUSINESS_PROCESSING_OAUTH_SCOPE
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.COGNITO_M2M_REGISTRY_CLIENT_ID
+  targets:
+  - select:
+      kind: ConfigMap
+      name: processing-worker-config
+    fieldPaths:
+    - data.BUSINESS_OAUTH_CLIENT_ID
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.BUSINESS_REGISTRY_OAUTH_SCOPE
+  targets:
+  - select:
+      kind: ConfigMap
+      name: processing-worker-config
+    fieldPaths:
+    - data.BUSINESS_OAUTH_SCOPE
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.RAW_BUCKET
+  targets:
+  - select:
+      kind: ConfigMap
+      name: storage-consumer-config
+    fieldPaths:
+    - data.S3_RAW_BUCKET

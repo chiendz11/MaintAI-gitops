@@ -26,6 +26,11 @@ data:
   BUSINESS_OIDC_JWKS_URL: https://cognito-idp.REPLACE_WITH_REGION.amazonaws.com/REPLACE_WITH_COGNITO_POOL_ID/.well-known/jwks.json
   BUSINESS_ROLES_CLAIM: cognito:groups
   BUSINESS_MACHINES_CLAIM: machine_ids
+  BUSINESS_PROCESSING_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
+  BUSINESS_PROCESSING_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_CLIENT_ID
+  BUSINESS_PROCESSING_OAUTH_SECRET_FILE: /credentials/processing/client_secret
+  BUSINESS_PROCESSING_OAUTH_SCOPE: REPLACE_WITH_PROCESSING_OAUTH_SCOPE
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -48,6 +53,11 @@ data:
   KAFKA_GROUP_PREFIX: ''
   KAFKA_COMMIT_BATCH_SIZE: '16'
   KAFKA_COMMIT_MAX_WAIT_MS: '50'
+  BUSINESS_PROCESSING_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
+  BUSINESS_PROCESSING_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_CLIENT_ID
+  BUSINESS_PROCESSING_OAUTH_SECRET_FILE: /credentials/processing/client_secret
+  BUSINESS_PROCESSING_OAUTH_SCOPE: REPLACE_WITH_PROCESSING_OAUTH_SCOPE
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -69,6 +79,11 @@ data:
   BUSINESS_DRIFT_S3_REGION: REPLACE_WITH_REGION
   BUSINESS_PROCESSING_READ_URL: https://processing.REPLACE_WITH_DOMAIN
   BUSINESS_REDIS_URL: rediss://REPLACE_WITH_REDIS_ENDPOINT:6379/0
+  BUSINESS_PROCESSING_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
+  BUSINESS_PROCESSING_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_CLIENT_ID
+  BUSINESS_PROCESSING_OAUTH_SECRET_FILE: /credentials/processing/client_secret
+  BUSINESS_PROCESSING_OAUTH_SCOPE: REPLACE_WITH_PROCESSING_OAUTH_SCOPE
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -87,6 +102,12 @@ data:
   GROQ_MODEL: openai/gpt-oss-20b
   GROQ_MAX_COMPLETION_TOKENS: '4096'
   GROQ_TIMEOUT_SECONDS: '60'
+  EMBEDDING_MODEL: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  EMBEDDING_REVISION: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+  HF_HOME: /opt/maintai/model-cache
+  SENTENCE_TRANSFORMERS_HOME: /opt/maintai/model-cache
+  MODEL_LOCAL_FILES_ONLY: 'false'
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -117,6 +138,7 @@ data:
   DRIFT_OIDC_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
   DRIFT_OIDC_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_BUSINESS_WORKER_CLIENT_ID
   DRIFT_PUSHGATEWAY_REQUIRED: 'true'
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -127,7 +149,7 @@ data:
   AWS_DEFAULT_REGION: REPLACE_WITH_REGION
   AWS_REGION: REPLACE_WITH_REGION
   MKL_NUM_THREADS: '1'
-  MODEL_DIR: /models/candidate
+  MODEL_DIR: /local/models/logreg-baseline-v0
   OMP_NUM_THREADS: '1'
   OPENBLAS_NUM_THREADS: '1'
   SERVICE_ROLE: shadow
@@ -151,7 +173,7 @@ metadata:
   name: processing-ml-oauth-config
   namespace: maintai
 data:
-  ML_BASE_URL: http://ml-service-mirror:8001
+  ML_BASE_URL: http://ml-service:8001
   PROCESSING_ML_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
   PROCESSING_ML_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_PROCESSING_ML_CLIENT_ID
   PROCESSING_ML_OAUTH_SCOPE: https://api.REPLACE_WITH_DOMAIN/ml:predict
@@ -163,7 +185,8 @@ metadata:
   name: frontend-config
   namespace: maintai
 data:
-  runtime-config.json: '{"apiBaseUrl": "/api/v1", "auth": {"mode": "bff"}, "freshMs": 2000, "mode": "live", "staleMs": 5000}'
+  runtime-config.json: '{"apiBaseUrl": "/api/v1", "auth": {"mode": "bff"}, "freshMs":
+    2000, "mode": "live", "staleMs": 5000}'
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -195,3 +218,140 @@ data:
   BFF_REFRESH_SKEW_SECONDS: '60'
   BFF_REDIS_URL: rediss://REPLACE_WITH_REDIS_ENDPOINT:6379/0
   BFF_REDIS_NAMESPACE: business
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-risk-policy
+  namespace: maintai
+data:
+  risk-policy.json: "{\n  \"policy_version\": \"demo-risk-v1\",\n  \"thresholds\"\
+    : {\n    \"watch\": 0.4,\n    \"high\": 0.65,\n    \"critical\": 0.85\n  },\n\
+    \  \"create_alert_for\": [\n    \"HIGH\",\n    \"CRITICAL\"\n  ]\n}\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-model-identity
+  namespace: maintai
+data:
+  model-identity.json: "{\n  \"model_version\": \"hgb-interactions-candidate-v1\"\
+    ,\n  \"preprocessor_version\": \"sensor-interactions-onehot-v1\",\n  \"dataset_version\"\
+    : \"ai4i2020-train-split-v1-seed42\",\n  \"dataset_manifest_sha256\": \"e68b900cc1e3a77796167a53026842908f1d9499162d87c697b3384342804107\"\
+    ,\n  \"split_sha256\": \"94889871b1c814f5d36d67357c44b6fabc68a18040e7674658a64f7761483752\"\
+    ,\n  \"mlflow_run_id\": \"not-recorded:local-demo\",\n  \"model_artifact_sha256\"\
+    : \"eb96429b8fa5896f8b4f43d23b2df7499a9e25a6f67ffcbaf272d8e6656f4599\",\n  \"\
+    preprocessor_sha256\": \"34a9f8f5a74f8ae32215b56174d96743207ea554558a11a08bba0623ecfffc6c\"\
+    ,\n  \"feature_schema_version\": \"sensor-features-1.3.0\",\n  \"feature_schema_sha256\"\
+    : \"a29cdb40a533570972aa516126f0867a30291f59a51520771886b63ad4fd1573\",\n  \"\
+    release_id\": \"prod-demo-b0f1f5721264\",\n  \"inference_image_digest\": \"170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service@sha256:9eb4f464f012dfb014da60df661975e2c570f2af1a9e65d5195d7e81c123f52a\"\
+    \n}\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ml-service-config
+  namespace: maintai
+data:
+  AWS_DEFAULT_REGION: ap-southeast-2
+  AWS_REGION: ap-southeast-2
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  UVICORN_WORKERS: '1'
+  SERVICE_ROLE: champion
+  MODEL_DIR: /local/models/hgb-interactions-candidate-v1
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-worker-config
+  namespace: maintai
+data:
+  PROCESSING_PROFILE: shared
+  PROCESSING_EXECUTION_MODE: keyed
+  PROCESSING_HEALTH_HOST: 0.0.0.0
+  PROCESSING_HEALTH_PORT: '8081'
+  PROCESSING_HYBRID_ORDERING_ENABLED: 'false'
+  PROCESSING_MAX_ACTIVE_KEYS: '8'
+  PROCESSING_MAX_BATCH_PER_KEY: '16'
+  PROCESSING_MAX_INFLIGHT_PER_KEY: '1'
+  PROCESSING_MAX_TOTAL_INFLIGHT: '8'
+  PROCESSING_MAX_UNCOMMITTED_PER_PARTITION: '256'
+  PROCESSING_REGISTRY_CACHE_SECONDS: '30'
+  PROCESSING_RISK_POLICY_FILE: /local/config/risk-policy.json
+  PROCESSING_SCHEMA_DIRECTORY: /app/http-contracts
+  PROCESSING_MODEL_IDENTITY_FIXTURE: /local/fixtures/model-identity.json
+  PROCESSING_UNAVAILABLE_ALERT_DISPOSITION: BLOCKED
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
+  KAFKA_LOCAL_MODE: 'false'
+  KAFKA_COMPRESSION_TYPE: lz4
+  KAFKA_LINGER_MS: '2'
+  KAFKA_POLL_INTERVAL_SECONDS: '0.01'
+  BUSINESS_BASE_URL: http://business-api:8003
+  BUSINESS_OAUTH_TOKEN_URL: REPLACE_WITH_COGNITO_TOKEN_URL
+  BUSINESS_OAUTH_CLIENT_ID: REPLACE_WITH_COGNITO_M2M_REGISTRY_CLIENT_ID
+  BUSINESS_OAUTH_SECRET_FILE: /credentials/registry/registry_client_secret
+  BUSINESS_OAUTH_SCOPE: REPLACE_WITH_BUSINESS_REGISTRY_OAUTH_SCOPE
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-outbox-relay-config
+  namespace: maintai
+data:
+  PROCESSING_PROFILE: shared
+  OUTBOX_EXECUTION_MODE: ordered
+  OUTBOX_BATCH_SIZE: '64'
+  OUTBOX_CLAIM_LEASE_SECONDS: '120'
+  OUTBOX_POLL_INTERVAL_MS: '10'
+  PROCESSING_HEALTH_HOST: 0.0.0.0
+  PROCESSING_HEALTH_PORT: '8082'
+  KAFKA_LOCAL_MODE: 'false'
+  KAFKA_COMPRESSION_TYPE: lz4
+  KAFKA_LINGER_MS: '2'
+  KAFKA_GROUP_PREFIX: ''
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: processing-read-api-config
+  namespace: maintai
+data:
+  PROCESSING_READ_PROFILE: shared
+  PROCESSING_READ_HOST: 0.0.0.0
+  PROCESSING_READ_PORT: '8004'
+  PROCESSING_HISTORY_ENABLED: 'false'
+  PROCESSING_RETENTION_ENABLED: 'false'
+  PROCESSING_READ_OIDC_ISSUER: REPLACE_WITH_COGNITO_ISSUER
+  PROCESSING_READ_OIDC_JWKS_URL: REPLACE_WITH_COGNITO_JWKS_URL
+  PROCESSING_READ_OIDC_AUDIENCE: REPLACE_WITH_COGNITO_M2M_PROCESSING_CLIENT_ID
+  PROCESSING_READ_ROLES_CLAIM: cognito:groups
+  PROCESSING_READ_MACHINES_CLAIM: machine_ids
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: storage-consumer-config
+  namespace: maintai
+data:
+  AWS_REGION: ap-southeast-2
+  AWS_DEFAULT_REGION: ap-southeast-2
+  S3_RAW_BUCKET: REPLACE_WITH_RAW_BUCKET
+  S3_RAW_PREFIX: raw-sensor
+  S3_ADDRESSING_STYLE: virtual
+  S3_ALLOW_UNVERSIONED: 'false'
+  STORAGE_ARCHIVE_OUTCOMES: 'false'
+  STORAGE_CATALOG_ENABLED: 'true'
+  STORAGE_CATALOG_INTERVAL_SECONDS: '5'
+  STORAGE_CATALOG_POLL_SECONDS: '2'
+  STORAGE_CATALOG_HEARTBEAT_SECONDS: '15'
+  STORAGE_HTTP_HOST: 0.0.0.0
+  STORAGE_HTTP_PORT: '8008'
+  KAFKA_LOCAL_MODE: 'false'
+  KAFKA_COMMIT_BATCH_SIZE: '1'
+  KAFKA_POLL_INTERVAL_SECONDS: '0.01'
+  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c

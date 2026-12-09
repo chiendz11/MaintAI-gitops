@@ -1,5 +1,4 @@
 # Production HA 3-node EMQX MQTT Broker with MQTTS (8883) behind AWS NLB and hash_topic shared subscriptions.
-# Activated at 3 replicas with zone spread, PodDisruptionBudget, backpressure limits, and NLB HTTP /status checks.
 apiVersion: v1
 kind: Service
 metadata:
@@ -20,6 +19,7 @@ metadata:
     service.beta.kubernetes.io/aws-load-balancer-healthcheck-interval: '10'
     service.beta.kubernetes.io/aws-load-balancer-healthcheck-healthy-threshold: '2'
     service.beta.kubernetes.io/aws-load-balancer-healthcheck-unhealthy-threshold: '2'
+    external-dns.alpha.kubernetes.io/hostname: mqtt.chienqtdemodeploy.app
 spec:
   type: LoadBalancer
   selector:
@@ -122,13 +122,13 @@ spec:
         - name: EMQX_LISTENERS__TCP__DEFAULT__ENABLE
           value: 'false'
         - name: EMQX_LISTENERS__WS__DEFAULT__ENABLE
-          value: "false"
+          value: 'false'
         - name: EMQX_LISTENERS__WSS__DEFAULT__ENABLE
-          value: "false"
+          value: 'false'
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__VERIFY
           value: verify_peer
         - name: EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__FAIL_IF_NO_PEER_CERT
-          value: "true"
+          value: 'true'
         - name: EMQX_MQTT__PEER_CERT_AS_USERNAME
           value: cn
         - name: EMQX_AUTHORIZATION__NO_MATCH
@@ -197,8 +197,8 @@ spec:
           failureThreshold: 3
         resources:
           requests:
-            cpu: 250m
-            memory: 512Mi
+            cpu: 150m
+            memory: 384Mi
           limits:
             cpu: '1'
             memory: 1Gi
@@ -231,8 +231,12 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '-40'
 data:
-  acl.conf: |
-    %% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
+  acl.conf: '%% EMQX 5.8.6 authorizes the underlying filter after removing $share/<group>/.
+
     {allow, {username, {re, "^maintai-edge-gateway"}}, publish, ["maintai/v1/site/+/machines/+/telemetry"]}.
+
     {allow, {username, "maintai-ingestion-connect"}, subscribe, [{eq, "maintai/v1/site/+/machines/+/telemetry"}]}.
+
     {deny, all}.
+
+    '

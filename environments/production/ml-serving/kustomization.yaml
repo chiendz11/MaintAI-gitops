@@ -15,8 +15,8 @@ resources:
 configMapGenerator:
 - name: ml-service-champion-config
   literals:
-  - AWS_DEFAULT_REGION=REPLACE_WITH_REGION
-  - AWS_REGION=REPLACE_WITH_REGION
+  - AWS_DEFAULT_REGION=ap-southeast-2
+  - AWS_REGION=ap-southeast-2
   - MKL_NUM_THREADS=1
   - MODEL_DIR=/models/champion
   - OMP_NUM_THREADS=1
@@ -25,11 +25,11 @@ configMapGenerator:
   - UVICORN_WORKERS=1
 images:
 - name: registry.invalid/maintai-local/ml-service
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/ml-service
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
+  newTag: v1.4.0
 - name: registry.invalid/maintai/automation
-  newName: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.REPLACE_WITH_REGION.amazonaws.com/maintai-v13-prod/automation
-  newTag: REPLACE_WITH_RELEASE_TAG
+  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/automation
+  newTag: v1.4.0
 replacements:
 - source:
     kind: ConfigMap

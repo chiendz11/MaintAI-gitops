@@ -1,5 +1,4 @@
-# Production overlay patches replacing local-only secrets, hostPaths, and initContainers.
-# Review and wire real ConfigMaps, IRSA serviceAccounts, EFS/EBS PVCs, and MQTT TLS (8883 + auth/mTLS) Secrets before setting replicas > 0.
+# Production overlay patches wiring ECR images, AWS Pod Identity SAs, Cognito OAuth credentials, Kafka SCRAM/TLS, and S3 artifact locks.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,11 +16,13 @@ spec:
         - name: oidc-rag
           mountPath: /credentials/rag-oauth
           readOnly: true
+        - name: oidc-processing
+          mountPath: /credentials/processing
+          readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: history-keys
         secret:
           secretName: processing-api-auth
@@ -33,6 +34,10 @@ spec:
       - name: oidc-rag
         secret:
           secretName: oidc-rag
+          defaultMode: 288
+      - name: oidc-processing
+        secret:
+          secretName: processing-api-auth
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -57,14 +62,20 @@ spec:
         - name: kafka-ca
           mountPath: /certs/kafka
           readOnly: true
+        - name: oidc-processing
+          mountPath: /credentials/processing
+          readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: kafka-ca
         secret:
           secretName: maintai-kafka-cluster-ca-cert
+          defaultMode: 288
+      - name: oidc-processing
+        secret:
+          secretName: processing-api-auth
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -84,11 +95,13 @@ spec:
         - name: oidc-rag
           mountPath: /credentials/rag-oauth
           readOnly: true
+        - name: oidc-processing
+          mountPath: /credentials/processing
+          readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: m7-tokens
         secret:
           secretName: m7-tokens
@@ -96,6 +109,10 @@ spec:
       - name: oidc-rag
         secret:
           secretName: oidc-rag
+          defaultMode: 288
+      - name: oidc-processing
+        secret:
+          secretName: processing-api-auth
           defaultMode: 288
 ---
 apiVersion: apps/v1
@@ -105,10 +122,15 @@ metadata:
 spec:
   template:
     spec:
-      initContainers: null
       volumes:
       - name: models
         emptyDir: {}
+      - name: artifact-lock
+        configMap: null
+        secret:
+          secretName: ml-service-champion-artifacts
+          defaultMode: 288
+      serviceAccountName: ml-service
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -141,9 +163,8 @@ spec:
           readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: kafka-ca
         secret:
           secretName: maintai-kafka-cluster-ca-cert
@@ -158,9 +179,8 @@ spec:
     spec:
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: history-keys
         secret:
           secretName: processing-api-auth
@@ -201,14 +221,16 @@ spec:
         - name: kafka-ca
           mountPath: /certs/kafka
           readOnly: true
+        - name: oidc-registry
+          mountPath: /credentials/registry
+          readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: oidc-registry
         secret:
-          secretName: REPLACE_WITH_OIDC_REGISTRY_SECRET
+          secretName: processing-api-auth
           defaultMode: 288
       - name: oidc-ml
         secret:
@@ -220,7 +242,9 @@ spec:
           defaultMode: 288
       - name: fixtures
         hostPath: null
-        emptyDir: {}
+        configMap:
+          name: processing-model-identity
+      serviceAccountName: processing-worker
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -282,13 +306,13 @@ spec:
           readOnly: true
       volumes:
       - name: tokens
-        secret:
-          secretName: REPLACE_WITH_SERVICE_TOKENS_SECRET
-          defaultMode: 288
+        secret: null
+        emptyDir: {}
       - name: kafka-ca
         secret:
           secretName: maintai-kafka-cluster-ca-cert
           defaultMode: 288
+      serviceAccountName: storage-consumer
 ---
 apiVersion: apps/v1
 kind: Deployment

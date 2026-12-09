@@ -57,7 +57,7 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: models
-              mountPath: /models
+              mountPath: /local/models
             - name: artifact-lock
               mountPath: /artifact-lock
               readOnly: true
@@ -83,7 +83,7 @@ spec:
                 name: drift-database
             env:
             - name: DRIFT_REFERENCE_PATH
-              value: /models/champion/drift_reference.json
+              value: /local/models/hgb-interactions-candidate-v1/drift_reference.json
             - name: DRIFT_WINDOW_SIZE
               value: "500"
             - name: DRIFT_MINIMUM_SAMPLES
@@ -112,7 +112,7 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: models
-              mountPath: /models
+              mountPath: /local/models
               readOnly: true
             - name: oidc
               mountPath: /oidc
@@ -128,5 +128,5 @@ spec:
               defaultMode: 288
           - name: oidc
             secret:
-              secretName: REPLACE_WITH_OIDC_PROCESSING_SECRET
+              secretName: oidc-rag
               defaultMode: 288

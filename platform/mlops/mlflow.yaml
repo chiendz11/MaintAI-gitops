@@ -37,7 +37,7 @@ spec:
         - $(MLFLOW_BACKEND_STORE_URI)
         - --serve-artifacts
         - --artifacts-destination
-        - s3://REPLACE_WITH_ARTIFACTS_BUCKET/mlflow
+        - s3://maintai-v13-prod-artifacts-170998722693-ap-southeast-2/mlflow
         - --allowed-hosts
         - mlflow,mlflow.maintai,mlflow.maintai.svc,mlflow.maintai.svc.cluster.local
         env:
