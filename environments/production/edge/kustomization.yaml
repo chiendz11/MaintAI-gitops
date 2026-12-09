@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - ../params
 - app.yaml
+- internal-apis.yaml
 replacements:
 - source:
     kind: ConfigMap
@@ -12,6 +13,11 @@ replacements:
   - select:
       kind: Ingress
       name: maintai-app
+    fieldPaths:
+    - metadata.annotations.[alb.ingress.kubernetes.io/certificate-arn]
+  - select:
+      kind: Ingress
+      name: maintai-internal-apis
     fieldPaths:
     - metadata.annotations.[alb.ingress.kubernetes.io/certificate-arn]
 - source:
@@ -35,3 +41,33 @@ replacements:
     fieldPaths:
     - metadata.annotations.[external-dns.alpha.kubernetes.io/hostname]
     - spec.rules.0.host
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.INTERNAL_API_HOSTS
+  targets:
+  - select:
+      kind: Ingress
+      name: maintai-internal-apis
+    fieldPaths:
+    - metadata.annotations.[external-dns.alpha.kubernetes.io/hostname]
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.RAG_HOST
+  targets:
+  - select:
+      kind: Ingress
+      name: maintai-internal-apis
+    fieldPaths:
+    - spec.rules.0.host
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
+    fieldPath: data.PROCESSING_HOST
+  targets:
+  - select:
+      kind: Ingress
+      name: maintai-internal-apis
+    fieldPaths:
+    - spec.rules.1.host

@@ -20,8 +20,8 @@ spec:
       deleteClaim: false
   resources:
     requests:
-      cpu: 500m
-      memory: 2Gi
+      cpu: 250m
+      memory: 1536Mi
     limits:
       cpu: '2'
       memory: 4Gi

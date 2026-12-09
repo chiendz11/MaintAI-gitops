@@ -2,3 +2,24 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - project.yaml
+- namespaces.yaml
+- storage.yaml
+- network.yaml
+- addons/load-balancer.yaml
+- addons/external-dns.yaml
+- addons/external-secrets.yaml
+- addons/cert-manager.yaml
+- addons/cluster-autoscaler.yaml
+- addons/keda.yaml
+- addons/strimzi.yaml
+- addons/monitoring.yaml
+- addons/fluent-bit.yaml
+- addons/opentelemetry-collector.yaml
+- addons/argocd-image-updater.yaml
+- secret-store.yaml
+- kafka.yaml
+- configuration.yaml
+- observability.yaml
+- workloads.yaml
+- edge.yaml
+- image-updater.yaml

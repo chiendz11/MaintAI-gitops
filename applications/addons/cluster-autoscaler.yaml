@@ -15,8 +15,8 @@ spec:
       releaseName: cluster-autoscaler
       valuesObject:
         autoDiscovery:
-          clusterName: REPLACE_WITH_CLUSTER_NAME
-        awsRegion: REPLACE_WITH_REGION
+          clusterName: maintai-v13-prod
+        awsRegion: ap-southeast-2
         rbac:
           serviceAccount:
             create: true
@@ -32,3 +32,6 @@ spec:
     - ServerSideApply=true
     retry:
       limit: 5
+    automated:
+      prune: true
+      selfHeal: true

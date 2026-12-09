@@ -10,6 +10,6 @@ spec:
   sqs:
     approved-datasets:
       jsonBody: true
-      region: REPLACE_WITH_REGION
-      queue: REPLACE_WITH_APPROVED_DATASET_QUEUE
+      region: ap-southeast-2
+      queue: maintai-v13-prod-dataset-events
       waitTimeSeconds: 20
