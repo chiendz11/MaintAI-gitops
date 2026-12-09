@@ -3,6 +3,8 @@ kind: AppProject
 metadata:
   name: maintai-production
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: '-200'
 spec:
   description: MaintAI reviewed platform and workload desired state
   sourceRepos:
@@ -65,3 +67,7 @@ spec:
     kind: APIService
   - group: cert-manager.io
     kind: ClusterIssuer
+  - group: networking.k8s.io
+    kind: IngressClass
+  - group: elbv2.k8s.aws
+    kind: IngressClassParams
