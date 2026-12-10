@@ -17,3 +17,8 @@ spec:
   syncPolicy:
     syncOptions:
     - ServerSideApply=true
+    retry:
+      limit: 5
+    automated:
+      prune: true
+      selfHeal: true

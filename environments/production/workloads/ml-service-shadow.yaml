@@ -126,8 +126,8 @@ spec:
       - name: models
         emptyDir: {}
       - name: artifact-lock
-        secret:
-          secretName: ml-service-shadow-artifacts
+        configMap:
+          name: ml-service-shadow-artifacts
           defaultMode: 288
 ---
 apiVersion: v1

@@ -17,10 +17,14 @@ resources:
 - addons/fluent-bit.yaml
 - addons/opentelemetry-collector.yaml
 - addons/argocd-image-updater.yaml
+- addons/argo-workflows.yaml
+- addons/argo-events.yaml
 - secret-store.yaml
 - kafka.yaml
 - configuration.yaml
 - observability.yaml
+- mlops.yaml
+- training.yaml
 - workloads.yaml
 - edge.yaml
 - image-updater.yaml

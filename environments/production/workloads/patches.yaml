@@ -126,9 +126,8 @@ spec:
       - name: models
         emptyDir: {}
       - name: artifact-lock
-        configMap: null
-        secret:
-          secretName: ml-service-champion-artifacts
+        configMap:
+          name: ml-service-artifacts
           defaultMode: 288
       serviceAccountName: ml-service
 ---

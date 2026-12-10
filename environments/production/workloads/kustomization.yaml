@@ -28,6 +28,34 @@ configMapGenerator:
   - KAFKA_TLS=enable
   - PROCESSING_KAFKA_USERNAME=maintai-processing
   - BUSINESS_KAFKA_USERNAME=maintai-business
+- name: ml-service-config
+  literals:
+  - AWS_DEFAULT_REGION=ap-southeast-2
+  - AWS_REGION=ap-southeast-2
+  - MKL_NUM_THREADS=1
+  - OMP_NUM_THREADS=1
+  - OPENBLAS_NUM_THREADS=1
+  - UVICORN_WORKERS=1
+  - SERVICE_ROLE=champion
+  - MODEL_DIR=/local/models/hgb-interactions-candidate-v1
+  - PRODUCER_GIT_SHA=45674067539164b941dc85fbe9c7497b195c86a3
+- name: ml-service-artifacts
+  literals:
+  - artifacts.json=[{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/champion/hgb-interactions-candidate-v1/pipeline.joblib","version_id":"pFzbqrvq5IsQwL032jpNBdtRK6UX.vuF","sha256":"eb96429b8fa5896f8b4f43d23b2df7499a9e25a6f67ffcbaf272d8e6656f4599","path":"/local/models/hgb-interactions-candidate-v1/pipeline.joblib"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/champion/hgb-interactions-candidate-v1/metadata.json","version_id":"mBBSUhzNr_vwoai2t4jfwsXYawnIAT82","sha256":"034c84233af9e2c3b1a0960deb66324259736f362ecb83aa4fa230998c976805","path":"/local/models/hgb-interactions-candidate-v1/metadata.json"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/champion/hgb-interactions-candidate-v1/evaluation.json","version_id":"5dgPDSjajlNSlQEzAyOhDWSfzvR0ZSzu","sha256":"d09679f27a448d5aed5ed72af6256265afa68865e2e63192fdb5b44dbeb2c6ce","path":"/local/models/hgb-interactions-candidate-v1/evaluation.json"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/champion/hgb-interactions-candidate-v1/drift_reference.json","version_id":"0RueM40glvkOy5pMAhI2CUfctobMkBzf","sha256":"76ce402c7c42c3267524bccc133d4383166f07d9f804b0aa650723574db46543","path":"/local/models/hgb-interactions-candidate-v1/drift_reference.json"}]
+- name: ml-service-shadow-config
+  literals:
+  - AWS_DEFAULT_REGION=ap-southeast-2
+  - AWS_REGION=ap-southeast-2
+  - MKL_NUM_THREADS=1
+  - OMP_NUM_THREADS=1
+  - OPENBLAS_NUM_THREADS=1
+  - UVICORN_WORKERS=1
+  - SERVICE_ROLE=shadow
+  - MODEL_DIR=/local/models/logreg-baseline-v0
+  - PRODUCER_GIT_SHA=45674067539164b941dc85fbe9c7497b195c86a3
+- name: ml-service-shadow-artifacts
+  literals:
+  - artifacts.json=[{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/shadow/logreg-baseline-v0/pipeline.joblib","version_id":"E71ZgcMyknxAlJ0GrTsyujWZZXM8LBN4","sha256":"163967932a2c4774c55539cad4bb64099baa7d252e8f472261b6f672ade91f44","path":"/local/models/logreg-baseline-v0/pipeline.joblib"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/shadow/logreg-baseline-v0/metadata.json","version_id":"z.xS9UkzaNzeqpNSqJx1bFKc1XUhlEIB","sha256":"821b32a0f9db0ffe79dbc196c160732a3802eb349e48f52d905bd3713be1b9c8","path":"/local/models/logreg-baseline-v0/metadata.json"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/shadow/logreg-baseline-v0/evaluation.json","version_id":"dTiOny_tHTV59MjLrqddi_3QRN_AG8yv","sha256":"5c797c56ad4faeb84d3b2d44cb910c36242c20aa8bbdd501cb1f3b4b835038db","path":"/local/models/logreg-baseline-v0/evaluation.json"},{"bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2","key":"models/shadow/logreg-baseline-v0/drift_reference.json","version_id":"sL05nGbvhgN1UwuaMJDl6ywtn0cg55z0","sha256":"ba9cac5d5ebae48cd5b68fe8710758d53e3b976af4131bd2ea2e2d843d3fea71","path":"/local/models/logreg-baseline-v0/drift_reference.json"}]
 images:
 - name: registry.invalid/maintai-local/business-api
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-api
@@ -37,7 +65,7 @@ images:
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/frontend
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/frontend
-  newTag: v1.4.0
+  newTag: v1.4.2
 - name: registry.invalid/maintai-local/drift-worker
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/drift-worker
   newTag: v1.4.0
@@ -49,7 +77,7 @@ images:
   newTag: v1.4.0
 - name: registry.invalid/maintai/automation
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/automation
-  newTag: v1.4.0
+  newTag: v1.4.2
 - name: registry.invalid/maintai-local/processing-outbox-relay
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-outbox-relay
   newTag: v1.4.0
@@ -69,86 +97,70 @@ images:
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/storage-consumer
   newTag: v1.4.0
 patches:
-- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: sensor\n$patch:\
-    \ delete"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: sensor\n$patch: delete"
 - patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: sensor\n$patch: delete"
-- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-ui\n\
-    $patch: delete"
-- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-ui\n$patch:\
-    \ delete"
-- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-bff\n\
-    $patch: delete"
-- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-bff\n$patch:\
-    \ delete"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-ui\n$patch: delete"
+- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-ui\n$patch: delete"
+- patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: simulator-bff\n$patch: delete"
+- patch: "apiVersion: v1\nkind: Service\nmetadata:\n  name: simulator-bff\n$patch: delete"
 - target:
     kind: Deployment
     name: business-api
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: business-api-config\n    - secretRef:\n  \
-    \      name: business-database\n    - secretRef:\n        name: business-redis"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: business-api-config\n\
+    \    - secretRef:\n        name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: business-bff
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: business-bff-config\n    - secretRef:\n  \
-    \      name: business-redis"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: business-bff-config\n\
+    \    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: business-consumer
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: business-consumer-config\n    - secretRef:\n\
-    \        name: business-database\n    - secretRef:\n        name: business-redis"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: business-consumer-config\n\
+    \    - secretRef:\n        name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: business-worker
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: business-worker-config\n    - secretRef:\n\
-    \        name: business-database\n    - secretRef:\n        name: business-redis"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: business-worker-config\n\
+    \    - secretRef:\n        name: business-database\n    - secretRef:\n        name: business-redis"
 - target:
     kind: Deployment
     name: redpanda-connect
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: redpanda-connect-config"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: redpanda-connect-config"
 - target:
     kind: Deployment
     name: ml-service
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: ml-service-config\n    - configMapRef:\n \
-    \       name: ml-oidc-config\n    - secretRef:\n        name: ml-api-auth"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: ml-service-config\n\
+    \    - configMapRef:\n        name: ml-oidc-config\n    - secretRef:\n        name: ml-api-auth"
 - target:
     kind: Deployment
     name: ml-service
-  patch: "- op: replace\n  path: /spec/template/spec/initContainers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: ml-service-config\n"
+  patch: "- op: replace\n  path: /spec/template/spec/initContainers/0/envFrom\n  value:\n    - configMapRef:\n        name:\
+    \ ml-service-config\n"
 - target:
     kind: Deployment
     name: processing-outbox-relay
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: processing-outbox-relay-config\n    - secretRef:\n\
-    \        name: processing-database"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: processing-outbox-relay-config\n\
+    \    - secretRef:\n        name: processing-database"
 - target:
     kind: Deployment
     name: processing-read-api
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: processing-read-api-config\n    - secretRef:\n\
-    \        name: processing-database\n    - secretRef:\n        name: processing-api-auth"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: processing-read-api-config\n\
+    \    - secretRef:\n        name: processing-database\n    - secretRef:\n        name: processing-api-auth"
 - target:
     kind: Deployment
     name: processing-worker
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: processing-worker-config\n    - configMapRef:\n\
-    \        name: processing-ml-oauth-config\n    - secretRef:\n        name: processing-database"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: processing-worker-config\n\
+    \    - configMapRef:\n        name: processing-ml-oauth-config\n    - secretRef:\n        name: processing-database"
 - target:
     kind: Deployment
     name: rag-service
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: rag-service-config\n    - secretRef:\n   \
-    \     name: knowledge-database"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: rag-service-config\n\
+    \    - secretRef:\n        name: knowledge-database"
 - target:
     kind: Deployment
     name: storage-consumer
-  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n\
-    \    - configMapRef:\n        name: storage-consumer-config\n"
+  patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: storage-consumer-config\n"
 - path: patches.yaml
 replacements:
 - source:
@@ -332,12 +344,6 @@ replacements:
       name: drift-worker-config
     fieldPaths:
     - data.DRIFT_S3_REGION
-  - select:
-      kind: ConfigMap
-      name: ml-service-shadow-config
-    fieldPaths:
-    - data.AWS_REGION
-    - data.AWS_DEFAULT_REGION
 - source:
     kind: ConfigMap
     name: maintai-production-params
