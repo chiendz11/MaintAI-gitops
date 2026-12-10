@@ -94,6 +94,8 @@ kind: ConfigMap
 metadata:
   name: rag-service-config
   namespace: maintai
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
 data:
   ENVIRONMENT: production
   AWS_REGION: REPLACE_WITH_REGION
