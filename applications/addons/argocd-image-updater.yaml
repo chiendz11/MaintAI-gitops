@@ -17,10 +17,26 @@ spec:
         serviceAccount:
           create: true
           name: argocd-image-updater-controller
+        authScripts:
+          enabled: true
+          scripts:
+            ecr-login.sh: |
+              #!/bin/sh
+              echo "AWS:$(aws ecr get-login-password --region ap-southeast-2)"
         config:
+          git.user: argocd-image-updater[bot]
+          git.email: argocd-image-updater@maintai.invalid
           gitUser: argocd-image-updater[bot]
           gitEmail: argocd-image-updater@maintai.invalid
           interval: 2m
+          registries:
+          - name: AWS ECR
+            api_url: https://805751387723.dkr.ecr.ap-southeast-2.amazonaws.com
+            prefix: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com
+            ping: true
+            insecure: false
+            credentials: ext:/scripts/ecr-login.sh
+            credsexpire: 10h
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
