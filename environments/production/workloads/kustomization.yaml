@@ -30,43 +30,43 @@ configMapGenerator:
   - BUSINESS_KAFKA_USERNAME=maintai-business
 images:
 - name: registry.invalid/maintai-local/business-api
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-api
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-api
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/business-consumer
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-consumer
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-consumer
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/frontend
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/frontend
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/frontend
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/drift-worker
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/drift-worker
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/drift-worker
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/ml-service
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/ml-service-shadow
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service
   newTag: v1.4.0
 - name: registry.invalid/maintai/automation
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/automation
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/automation
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-outbox-relay
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-outbox-relay
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-outbox-relay
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-read-api
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-read-api
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-read-api
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-worker
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-worker
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-worker
   newTag: v1.4.1
 - name: registry.invalid/maintai-local/rag-service
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/rag-service
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/rag-service
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/ingestion-connect
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ingestion-connect
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ingestion-connect
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/storage-consumer
-  newName: 170998722693.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/storage-consumer
+  newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/storage-consumer
   newTag: v1.4.0
 patches:
 - patch: "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: sensor\n$patch:\
