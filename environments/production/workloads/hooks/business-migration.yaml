@@ -39,7 +39,8 @@ spec:
           python -c "import os,psycopg; from psycopg.rows import dict_row; from backend.shared.persistence.permissions import grant_business_permissions as grant
           with psycopg.connect(os.environ['BUSINESS_DATABASE_URL'], row_factory=dict_row) as c:
               grant(c, reader_role='business_reader', consumer_role='business_consumer', api_role='business_api')
-              c.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON history_marker_snapshots TO business_api')"
+              c.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON history_marker_snapshots TO business_api')" && \
+          maintai-business-provision /review/machines.json
         env:
         - name: BUSINESS_DATABASE_URL
           valueFrom:
@@ -55,6 +56,12 @@ spec:
         volumeMounts:
         - name: tmp
           mountPath: /tmp
+        - name: review
+          mountPath: /review
+          readOnly: true
       volumes:
       - name: tmp
         emptyDir: {}
+      - name: review
+        configMap:
+          name: production-reviewed-machines
