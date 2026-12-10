@@ -123,8 +123,8 @@ spec:
           - name: models
             emptyDir: {}
           - name: artifact-lock
-            secret:
-              secretName: ml-service-champion-artifacts
+            configMap:
+              name: ml-service-artifacts
               defaultMode: 288
           - name: oidc
             secret:

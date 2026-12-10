@@ -147,21 +147,6 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: ml-service-shadow-config
-  namespace: maintai
-data:
-  AWS_DEFAULT_REGION: REPLACE_WITH_REGION
-  AWS_REGION: REPLACE_WITH_REGION
-  MKL_NUM_THREADS: '1'
-  MODEL_DIR: /local/models/logreg-baseline-v0
-  OMP_NUM_THREADS: '1'
-  OPENBLAS_NUM_THREADS: '1'
-  SERVICE_ROLE: shadow
-  UVICORN_WORKERS: '1'
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
   name: ml-oidc-config
   namespace: maintai
 data:
@@ -250,22 +235,6 @@ data:
     : \"a29cdb40a533570972aa516126f0867a30291f59a51520771886b63ad4fd1573\",\n  \"\
     release_id\": \"prod-demo-b0f1f5721264\",\n  \"inference_image_digest\": \"805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/ml-service@sha256:ba09c353c65ea7ec536b4bd6f28b1bf577fb0bb303b4122687d33f5d363a8c8e\"\
     \n}\n"
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ml-service-config
-  namespace: maintai
-data:
-  AWS_DEFAULT_REGION: ap-southeast-2
-  AWS_REGION: ap-southeast-2
-  MKL_NUM_THREADS: '1'
-  OMP_NUM_THREADS: '1'
-  OPENBLAS_NUM_THREADS: '1'
-  UVICORN_WORKERS: '1'
-  SERVICE_ROLE: champion
-  MODEL_DIR: /local/models/hgb-interactions-candidate-v1
-  PRODUCER_GIT_SHA: b0f1f57212642b66a76abae12a76a31f866a685c
 ---
 apiVersion: v1
 kind: ConfigMap

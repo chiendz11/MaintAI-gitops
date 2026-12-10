@@ -4,4 +4,4 @@ metadata:
   name: maintai-training-context
   namespace: argo
 data:
-  context.json: '{"status":"unconfigured"}'
+  context.json: '{"approved_bucket":"maintai-v13-prod-datasets-805751387723-ap-southeast-2","environment":"production","gitops_branch":"main","gitops_repo":"chiendz11/MaintAI-gitops","mlflow_experiment":"maintai-production-training","mlflow_model_name":"maintai-classifier","models_bucket":"maintai-v13-prod-artifacts-805751387723-ap-southeast-2"}'

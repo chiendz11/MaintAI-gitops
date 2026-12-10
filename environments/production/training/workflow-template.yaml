@@ -8,12 +8,13 @@ spec:
   entrypoint: envelope
   onExit: release-failed
   parallelism: 1
-  activeDeadlineSeconds: 7200
+  activeDeadlineSeconds: 3600
   ttlStrategy:
     secondsAfterCompletion: 604800
   securityContext:
     runAsNonRoot: true
     runAsUser: 10001
+    runAsGroup: 10001
     fsGroup: 10001
     seccompProfile:
       type: RuntimeDefault
@@ -21,24 +22,32 @@ spec:
     parameters:
     - name: event-body
       value: '{}'
-    - name: retry-release
-      value: 'false'
+    - name: dataset-manifest
+      value: ''
+    - name: manifest-version-id
+      value: ''
+    - name: min-recall
+      value: '0.85'
+    - name: min-precision
+      value: '0.50'
     - name: publish-dry-run
       value: 'false'
   volumes:
   - name: context
     configMap:
       name: maintai-training-context
+  - name: tmp
+    emptyDir: {}
   volumeClaimTemplates:
   - metadata:
       name: workspace
     spec:
-      storageClassName: maintai-training-gp3
       accessModes:
       - ReadWriteOnce
+      storageClassName: maintai-gp3
       resources:
         requests:
-          storage: 20Gi
+          storage: 2Gi
   volumeClaimGC:
     strategy: OnWorkflowCompletion
   templates:
@@ -57,18 +66,23 @@ spec:
             value: '{{item}}'
   - name: normalize
     container:
-      image: registry.invalid/maintai/automation:UNCONFIGURED
-      command: &id001
+      image: registry.invalid/maintai/automation:NOT_BUILT
+      imagePullPolicy: IfNotPresent
+      command: &auto_cmd
       - python
       - -m
-      - platform_runtime.lifecycle
+      - maintai_automation
       args:
       - normalize
       - --event-body
       - '{{workflow.parameters.event-body}}'
+      - --dataset-manifest
+      - '{{workflow.parameters.dataset-manifest}}'
+      - --manifest-version-id
+      - '{{workflow.parameters.manifest-version-id}}'
       - --output
       - /tmp/records.json
-      resources: &id002
+      resources: &auto_res
         requests:
           cpu: 100m
           memory: 256Mi
@@ -80,6 +94,9 @@ spec:
         capabilities:
           drop:
           - ALL
+      volumeMounts:
+      - name: tmp
+        mountPath: /tmp
     outputs:
       parameters:
       - name: records
@@ -137,21 +154,23 @@ spec:
         valueFrom:
           path: /workspace/{{inputs.parameters.slot}}/publish-required.txt
     container:
-      image: registry.invalid/maintai/automation:UNCONFIGURED
-      command: *id001
+      image: registry.invalid/maintai/automation:NOT_BUILT
+      imagePullPolicy: IfNotPresent
+      command: *auto_cmd
       args:
       - prepare
       - --record
       - '{{inputs.parameters.record}}'
       - --context
       - /release/context.json
-      - --owner
-      - '{{workflow.uid}}'
       - --directory
       - /workspace/{{inputs.parameters.slot}}
-      - --retry-release
-      - '{{workflow.parameters.retry-release}}'
-      resources: *id002
+      env:
+      - name: AWS_REGION
+        value: ap-southeast-2
+      - name: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      resources: *auto_res
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -163,12 +182,15 @@ spec:
       - name: context
         mountPath: /release
         readOnly: true
+      - name: tmp
+        mountPath: /tmp
   - name: train
     inputs:
       parameters:
       - name: slot
     container:
-      image: registry.invalid/maintai/training:UNCONFIGURED
+      image: registry.invalid/maintai/training:NOT_BUILT
+      imagePullPolicy: IfNotPresent
       command:
       - python
       - -m
@@ -180,11 +202,11 @@ spec:
       - /workspace/{{inputs.parameters.slot}}/model-result.json
       resources:
         requests:
-          cpu: '1'
-          memory: 1Gi
+          cpu: 500m
+          memory: 512Mi
         limits:
-          cpu: '4'
-          memory: 6Gi
+          cpu: '2'
+          memory: 3Gi
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -196,6 +218,8 @@ spec:
       - name: context
         mountPath: /release
         readOnly: true
+      - name: tmp
+        mountPath: /tmp
   - name: save-result
     inputs:
       parameters:
@@ -204,13 +228,29 @@ spec:
       limit: '2'
       retryPolicy: Always
     container:
-      image: registry.invalid/maintai/automation:UNCONFIGURED
-      command: *id001
+      image: registry.invalid/maintai/automation:NOT_BUILT
+      imagePullPolicy: IfNotPresent
+      command: *auto_cmd
       args:
       - save-result
       - --directory
       - /workspace/{{inputs.parameters.slot}}
-      resources: *id002
+      - --context
+      - /release/context.json
+      - --min-recall
+      - '{{workflow.parameters.min-recall}}'
+      - --min-precision
+      - '{{workflow.parameters.min-precision}}'
+      env:
+      - name: AWS_REGION
+        value: ap-southeast-2
+      - name: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      - name: MLFLOW_TRACKING_URI
+        value: http://mlflow.maintai.svc.cluster.local:5000
+      - name: MLFLOW_PUBLIC_URL
+        value: http://127.0.0.1:15000
+      resources: *auto_res
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -222,6 +262,8 @@ spec:
       - name: context
         mountPath: /release
         readOnly: true
+      - name: tmp
+        mountPath: /tmp
   - name: publish
     inputs:
       parameters:
@@ -234,13 +276,26 @@ spec:
         factor: 2
         maxDuration: 2m
     container:
-      image: registry.invalid/maintai/automation:UNCONFIGURED
-      command: *id001
+      image: registry.invalid/maintai/automation:NOT_BUILT
+      imagePullPolicy: IfNotPresent
+      command: *auto_cmd
       args:
-      - dispatch
+      - publish
       - --directory
       - /workspace/{{inputs.parameters.slot}}
-      resources: *id002
+      - --context
+      - /release/context.json
+      env:
+      - name: AWS_REGION
+        value: ap-southeast-2
+      - name: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      - name: PUBLISH_DRY_RUN
+        value: '{{workflow.parameters.publish-dry-run}}'
+      envFrom:
+      - secretRef:
+          name: prod-gitops-pat
+      resources: *auto_res
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -252,35 +307,27 @@ spec:
       - name: context
         mountPath: /release
         readOnly: true
-      env:
-      - name: PUBLISH_DRY_RUN
-        value: '{{workflow.parameters.publish-dry-run}}'
-      - name: GITHUB_APP_ID
-        valueFrom:
-          secretKeyRef:
-            name: model-release-publisher
-            key: app_id
-      - name: GITHUB_APP_INSTALLATION_ID
-        valueFrom:
-          secretKeyRef:
-            name: model-release-publisher
-            key: installation_id
-      - name: GITHUB_APP_PRIVATE_KEY
-        valueFrom:
-          secretKeyRef:
-            name: model-release-publisher
-            key: private_key
+      - name: tmp
+        mountPath: /tmp
   - name: release-failed
     container:
-      image: registry.invalid/maintai/automation:UNCONFIGURED
-      command: *id001
+      image: registry.invalid/maintai/automation:NOT_BUILT
+      imagePullPolicy: IfNotPresent
+      command: *auto_cmd
       args:
       - release-failed
       - --directory
       - /workspace
       - --owner
       - '{{workflow.uid}}'
-      resources: *id002
+      - --status
+      - '{{workflow.status}}'
+      env:
+      - name: AWS_REGION
+        value: ap-southeast-2
+      - name: AWS_DEFAULT_REGION
+        value: ap-southeast-2
+      resources: *auto_res
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -289,6 +336,5 @@ spec:
       volumeMounts:
       - name: workspace
         mountPath: /workspace
-      - name: context
-        mountPath: /release
-        readOnly: true
+      - name: tmp
+        mountPath: /tmp
