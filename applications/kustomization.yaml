@@ -6,6 +6,7 @@ resources:
 - storage.yaml
 - network.yaml
 - addons/load-balancer.yaml
+- addons/metrics-server.yaml
 - addons/external-dns.yaml
 - addons/external-secrets.yaml
 - addons/cert-manager.yaml

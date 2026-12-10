@@ -51,3 +51,21 @@ spec:
     name: rag-service
     jsonPointers:
     - /spec/replicas
+  - group: apps
+    kind: Deployment
+    name: business-bff
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: Deployment
+    name: redpanda-connect
+    jsonPointers:
+    - /spec/replicas
+  - group: apps
+    kind: StatefulSet
+    name: emqx
+    jqPathExpressions:
+    - .spec.volumeClaimTemplates[].apiVersion
+    - .spec.volumeClaimTemplates[].kind
+    - .spec.volumeClaimTemplates[].spec.volumeMode
+    - .spec.volumeClaimTemplates[].status
