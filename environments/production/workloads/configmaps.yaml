@@ -330,7 +330,8 @@ data:
   AWS_REGION: ap-southeast-2
   AWS_DEFAULT_REGION: ap-southeast-2
   S3_RAW_BUCKET: REPLACE_WITH_RAW_BUCKET
-  S3_RAW_PREFIX: raw-sensor
+  S3_RAW_PREFIX: raw-sensor/epoch-20261210
+  STORAGE_CATALOG_PREFIX: raw-catalog/epoch-20261210
   S3_ADDRESSING_STYLE: virtual
   S3_ALLOW_UNVERSIONED: 'false'
   STORAGE_ARCHIVE_OUTCOMES: 'false'
