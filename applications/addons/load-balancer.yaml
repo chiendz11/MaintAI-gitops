@@ -16,7 +16,7 @@ spec:
       valuesObject:
         clusterName: maintai-v13-prod
         region: ap-southeast-2
-        vpcId: vpc-04acae53cb225c5c3
+        vpcId: vpc-008b84ebb4aec2c1c
         serviceAccount:
           create: true
           name: aws-load-balancer-controller
