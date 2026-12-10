@@ -31,7 +31,7 @@ configMapGenerator:
 images:
 - name: registry.invalid/maintai-local/business-api
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-api
-  newTag: v1.4.0
+  newTag: v1.4.1
 - name: registry.invalid/maintai-local/business-consumer
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/business-consumer
   newTag: v1.4.0
@@ -55,7 +55,7 @@ images:
   newTag: v1.4.0
 - name: registry.invalid/maintai-local/processing-read-api
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-read-api
-  newTag: v1.4.0
+  newTag: v1.4.1
 - name: registry.invalid/maintai-local/processing-worker
   newName: 805751387723.dkr.ecr.ap-southeast-2.amazonaws.com/maintai-v13-prod/processing-worker
   newTag: v1.4.1
@@ -428,11 +428,6 @@ replacements:
       name: business-bff-config
     fieldPaths:
     - data.BFF_OIDC_CLIENT_ID
-  - select:
-      kind: ConfigMap
-      name: processing-read-api-config
-    fieldPaths:
-    - data.PROCESSING_READ_OIDC_AUDIENCE
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -558,6 +553,12 @@ replacements:
       name: business-worker-config
     fieldPaths:
     - data.BUSINESS_PROCESSING_OAUTH_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: processing-read-api-config
+    fieldPaths:
+    - data.PROCESSING_READ_OIDC_AUDIENCE
+    - data.PROCESSING_READ_M2M_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -578,6 +579,11 @@ replacements:
       name: business-worker-config
     fieldPaths:
     - data.BUSINESS_PROCESSING_OAUTH_SCOPE
+  - select:
+      kind: ConfigMap
+      name: processing-read-api-config
+    fieldPaths:
+    - data.PROCESSING_READ_M2M_REQUIRED_SCOPE
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -588,6 +594,11 @@ replacements:
       name: processing-worker-config
     fieldPaths:
     - data.BUSINESS_OAUTH_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_M2M_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -598,6 +609,11 @@ replacements:
       name: processing-worker-config
     fieldPaths:
     - data.BUSINESS_OAUTH_SCOPE
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_M2M_REQUIRED_SCOPE
 - source:
     kind: ConfigMap
     name: maintai-production-params
