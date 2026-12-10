@@ -34,8 +34,6 @@ patches:
             - --serve-artifacts
             - --artifacts-destination
             - s3://maintai-v13-prod-artifacts-805751387723-ap-southeast-2/mlflow
-            - --allowed-hosts
-            - mlflow,mlflow.maintai,mlflow.maintai.svc,mlflow.maintai.svc.cluster.local,127.0.0.1:15000,localhost:15000,127.0.0.1,localhost
             env:
             - name: MLFLOW_BACKEND_STORE_URI
               valueFrom:
