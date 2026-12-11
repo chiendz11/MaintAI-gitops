@@ -283,11 +283,6 @@ replacements:
       name: business-worker-config
     fieldPaths:
     - data.BUSINESS_RAG_OAUTH_CLIENT_ID
-  - select:
-      kind: ConfigMap
-      name: drift-worker-config
-    fieldPaths:
-    - data.DRIFT_OIDC_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
@@ -575,6 +570,11 @@ replacements:
     fieldPaths:
     - data.PROCESSING_READ_OIDC_AUDIENCE
     - data.PROCESSING_READ_M2M_CLIENT_ID
+  - select:
+      kind: ConfigMap
+      name: drift-worker-config
+    fieldPaths:
+    - data.DRIFT_OIDC_CLIENT_ID
 - source:
     kind: ConfigMap
     name: maintai-production-params
