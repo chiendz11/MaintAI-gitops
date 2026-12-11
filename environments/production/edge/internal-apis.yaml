@@ -36,3 +36,13 @@ spec:
             name: processing-read-api
             port:
               number: 8004
+  - host: REPLACE_WITH_ML_HOST
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ml-service
+            port:
+              number: 8001

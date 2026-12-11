@@ -241,6 +241,16 @@ replacements:
 - source:
     kind: ConfigMap
     name: maintai-production-params
+    fieldPath: data.ML_API_URL
+  targets:
+  - select:
+      kind: ConfigMap
+      name: business-api-config
+    fieldPaths:
+    - data.BUSINESS_ML_URL
+- source:
+    kind: ConfigMap
+    name: maintai-production-params
     fieldPath: data.COGNITO_TOKEN_URL
   targets:
   - select:
