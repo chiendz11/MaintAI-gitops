@@ -1,3 +1,21 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-resources: []
+resources:
+- kafka-monitor.yaml
+- service-monitor-business-api.yaml
+- service-monitor-business-consumer.yaml
+- service-monitor-business-worker.yaml
+- service-monitor-emqx.yaml
+- service-monitor-ml-service.yaml
+- service-monitor-ml-service-shadow.yaml
+- service-monitor-processing-outbox-relay.yaml
+- service-monitor-processing-read-api.yaml
+- service-monitor-processing-worker.yaml
+- service-monitor-rag-service.yaml
+- service-monitor-redpanda-connect.yaml
+- service-monitor-storage-consumer.yaml
+- rules.yaml
+- dashboard-overview.yaml
+- dashboard-pipeline.yaml
+- dashboard-ml.yaml
+- dashboard-drift.yaml
