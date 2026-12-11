@@ -3,19 +3,21 @@ kind: PrometheusRule
 metadata:
   name: maintai-runtime
   namespace: monitoring
+  labels:
+    release: monitoring
 spec:
   groups:
   - name: maintai-runtime
     rules:
     - alert: MaintAICoreServiceDown
-      expr: up{job="maintai-apps", service=~"business-api|business-consumer|processing-worker|processing-outbox-relay|processing-read-api|redpanda-connect|sensor|storage-consumer|ml-service-champion"} == 0
+      expr: up{namespace="maintai", service=~"business-api|business-consumer|processing-worker|processing-outbox-relay|processing-read-api|redpanda-connect|storage-consumer|ml-service"} == 0
       for: 1m
       labels:
         severity: critical
       annotations:
         summary: Core MaintAI service {{ $labels.service }} is down
     - alert: MaintAIProcessingWorkersUnavailable
-      expr: absent(up{job="maintai-apps", service="processing-worker"} == 1)
+      expr: absent(up{namespace="maintai", service="processing-worker"} == 1)
       for: 1m
       labels:
         severity: critical
