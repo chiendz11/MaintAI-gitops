@@ -71,12 +71,15 @@ spec:
       - business-api
       - business-bff
       - frontend
+      - ml-service
       - rag-service
       - processing-read-api
   policyTypes:
   - Ingress
   ingress:
   - ports:
+    - protocol: TCP
+      port: 8001
     - protocol: TCP
       port: 8003
     - protocol: TCP
