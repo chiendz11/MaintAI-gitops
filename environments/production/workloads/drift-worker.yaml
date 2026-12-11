@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: drift-worker
     app.kubernetes.io/part-of: maintai
 spec:
-  suspend: true
+  suspend: false
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 120
@@ -82,6 +82,10 @@ spec:
             - secretRef:
                 name: drift-database
             env:
+            - name: DRIFT_MODEL_VERSION
+              value: hgb-interactions-candidate-v1
+            - name: DRIFT_DATASET_VERSION
+              value: ai4i2020-train-split-v1-seed42
             - name: DRIFT_REFERENCE_PATH
               value: /local/models/hgb-interactions-candidate-v1/drift_reference.json
             - name: DRIFT_WINDOW_SIZE
@@ -128,5 +132,5 @@ spec:
               defaultMode: 288
           - name: oidc
             secret:
-              secretName: oidc-rag
+              secretName: processing-api-auth
               defaultMode: 288
