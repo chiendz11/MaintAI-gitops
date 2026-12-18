@@ -1,0 +1,512 @@
+# Zero-code AWS Distro for OpenTelemetry (ADOT) Python auto-instrumentation
+# shipping X-Ray formatted traces via OTLP/HTTP to opentelemetry-collector.monitoring:4318.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-bff
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: business-bff
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: business-bff
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "1.0"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-api
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: business-api
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: business-api
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "1.0"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business-worker
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: business-worker
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: business-worker
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "1.0"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processing-read-api
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: processing-read-api
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: processing-read-api
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "1.0"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-service
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: rag-service
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: rag-service
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "1.0"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processing-worker
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: processing-worker
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: processing-worker
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "0.05"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-service
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: otel-python-init
+        image: public.ecr.aws/aws-observability/adot-autoinstrumentation-python:v0.24.0
+        imagePullPolicy: IfNotPresent
+        command: ["cp", "-r", "/autoinstrumentation/.", "/otel-auto-instrumentation/"]
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+      containers:
+      - name: ml-service
+        env:
+        - name: OTEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: PYTHONPATH
+          value: /otel-auto-instrumentation/opentelemetry/instrumentation/auto_instrumentation:/otel-auto-instrumentation
+        - name: OTEL_SERVICE_NAME
+          value: ml-service
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment=production,k8s.namespace.name=maintai,k8s.pod.name=$(OTEL_POD_NAME)
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/protobuf
+        - name: OTEL_TRACES_EXPORTER
+          value: otlp
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_PYTHON_ID_GENERATOR
+          value: xray
+        - name: OTEL_PROPAGATORS
+          value: tracecontext,baggage,xray
+        - name: OTEL_TRACES_SAMPLER
+          value: parentbased_traceidratio
+        - name: OTEL_TRACES_SAMPLER_ARG
+          value: "0.05"
+        - name: OTEL_PYTHON_EXCLUDED_URLS
+          value: health,health/live,health/ready,metrics
+        - name: OTEL_AWS_APPLICATION_SIGNALS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: otel-auto-instrumentation
+          mountPath: /otel-auto-instrumentation
+          readOnly: true
+      volumes:
+      - name: otel-auto-instrumentation
+        emptyDir: {}

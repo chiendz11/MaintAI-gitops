@@ -162,6 +162,7 @@ patches:
     name: storage-consumer
   patch: "- op: replace\n  path: /spec/template/spec/containers/0/envFrom\n  value:\n    - configMapRef:\n        name: storage-consumer-config\n"
 - path: patches.yaml
+- path: otel-tracing.yaml
 replacements:
 - source:
     kind: ConfigMap
